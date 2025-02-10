@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\API\V1\Reports\FHSIS2018;
 
 use App\Http\Controllers\Controller;
-use App\Services\TBDots\TBDotsReportService;
+use App\Services\TBDots\MasterlistReportService;
 use App\Services\ReportFilter\CategoryFilterService;
+use App\Services\TBDots\TBDotsReportService;
 use Illuminate\Http\Request;
 
 class TBDotsReport2018Controller extends Controller
