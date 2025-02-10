@@ -23,7 +23,8 @@ class EclaimsSyncService
         ];
 
         $onlineUrls = [
-            'https://eclaimslive.philhealth.gov.ph:8077/SOAP',
+            'https://ecstest.philhealth.gov.ph/PHIC/Claims3.0'
+            /* 'https://eclaimslive.philhealth.gov.ph:8077/SOAP',
             'https://eclaimslive1.philhealth.gov.ph:8077/SOAP',
             'https://eclaimslive2.philhealth.gov.ph:8077/SOAP',
             'https://eclaimslive3.philhealth.gov.ph:8077/SOAP',
@@ -33,7 +34,7 @@ class EclaimsSyncService
             'https://eclaimslive2b.philhealth.gov.ph:8077/SOAP',
             'https://eclaimslive3b.philhealth.gov.ph:8077/SOAP',
             'https://eclaimslive4b.philhealth.gov.ph:8077/SOAP',
-            'https://eclaimslive5b.philhealth.gov.ph:8077/SOAP',
+            'https://eclaimslive5b.philhealth.gov.ph:8077/SOAP', */
         ];
 
         $timeout = 60;
