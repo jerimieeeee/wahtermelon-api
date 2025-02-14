@@ -9,6 +9,7 @@ use App\Services\PhilHealth\SoapService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
 
 /**
  * @authenticated
@@ -37,62 +38,113 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function SearchCaseRate(Request $request, SoapService $service)
+    public function handleReponse($result, $service)
     {
-        try {
-            $data = PhilhealthCredential::whereProgramCode($request->program_code)->first();
-
-            $encrypted = $service->_client('SearchCaseRate', [
-                $data->username.':'.$data->software_certification_id,
-                $data->password,
-                $data->pmcc_number,
-                $request->icd10,
-                $request->rvs,
-                $request->description
-            ]);
-
-            $decryptor = new PhilHealthEClaimsEncryptor();
-
-            return XML2JSON($decryptor->decryptPayloadDataToXml($encrypted, $data->cipher_key));
-
-        } catch (Exception $e) {
-            return $e->getMessage();
+        $cipherKey = "PHilheaLthDuMmyZ04073";
+        if($result->status() == 200) {
+            return json_decode($service->decryptResponse($result, $cipherKey));
+        } else {
+            return $result;
         }
     }
 
+    public function GetToken(SoapService $service)
+    {
+        try {
+            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+            $args = [
+                'accreditationNo' => 'M01027454',
+                'softwareCertificateId' => 'ECLAIMS-3.0-Z04073-DUMMY'
+            ];
+            $response = Http::withHeaders([
+                'accreditationNo' => 'M01027454',
+                'softwareCertificateId' => 'ECLAIMS-3.0-Z04073-DUMMY'
+            ])->get(config('app.eclaims_url').'/getToken');
+
+            if ($response->successful()) {
+                $token = $response->json();
+                try {
+                    return response()->json([
+                        'token' => $token['result'],
+                        'status' => 200
+                    ], 200);
+                } catch (\Exception $e) {
+                    return response()->json(['error' => 'Failed to parse response'], 500);
+                }
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Exception occurred: ' . $e->getMessage(),
+                'status' => 500
+            ], 500);
+        }
+    }
+
+    public function postServiceMehod($methodName, $params, SoapService $service) {
+        $tokenResponse = $this->GetToken($service);
+
+        if($tokenResponse->status() == 200) {
+            $decodedResponse = $tokenResponse->getData(true);
+            try {
+                $response = Http::withHeaders([
+                    'token' => $decodedResponse['token'],
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                ])->post(config('app.eclaims_url').'/'.$methodName, $params);
+
+                if ($response->successful()) {
+                    try {
+                        return $response;
+                    } catch (\Exception $e) {
+                        return response()->json(['error' => 'Failed to parse response'], 500);
+                    }
+                } else {
+                    return response()->json(['error' => $response->body()], 500);
+                }
+            } catch (\Exception $e) {
+                return response()->json([
+                    'error' => 'Exception occurred: ' . $e->getMessage(),
+                    'status' => 500
+                ], 500);
+            }
+
+        } else {
+            return $tokenResponse;
+        }
+    }
     /**
      * Store a newly created resource in storage.
      */
     public function GetMemberPIN(Request $request, SoapService $service)
     {
-        try {
-            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+        $params = [
+            'lastname' => $request->lastname,
+            'firstname' => $request->firstname,
+            'middlename' => $request->middlename,
+            'suffix' => $request->suffix,
+            'birthdate' => $request->birthdate,
+        ];
 
-            $pin = $service->_client('GetMemberPIN', [
-                $data->username.':'.$data->software_certification_id,
-                $data->password,
-                $data->pmcc_number,
-                $request->last_name,
-                $request->first_name,
-                $request->middle_name,
-                $request->suffix_name,
-                $request->birthdate,
-            ]);
+        $result = $this->postServiceMehod('getMemberPIN', $params, $service);
 
-            if (Str::contains($pin, 'NO RECORDS FOUND')) {
-                $status = 404;
-            } else {
-                $status = 200;
-            }
+        return $this->handleReponse($result, $service);
+    }
 
-            return response()->json(['data' => $pin], $status);
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function SearchCaseRate(Request $request, SoapService $service)
+    {
+        $params = [
+            'icdcode' => $request->icdcode ?? '',
+            'rvscode' => $request->rvscode ?? '',
+            'description' => $request->description ?? '',
+            'targetdate' => $request->targetdate ?? ''
+        ];
 
-        } catch (Exception $e) {
-            return $e->getMessage();
-        }
+        // dd($params);
+        $result = $this->postServiceMehod('searchCaseRates', $params, $service);
+        return $this->handleReponse($result, $service);
     }
 
     /**
