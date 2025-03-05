@@ -80,7 +80,7 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    public function postServiceMehod($methodName, $params, SoapService $service) {
+    public function postServiceMethod($methodName, $params, SoapService $service) {
         $tokenResponse = $this->GetToken($service);
 
         if($tokenResponse->status() == 200) {
@@ -125,7 +125,7 @@ class EclaimsSyncController extends Controller
             'birthdate' => $request->birthdate,
         ];
 
-        $result = $this->postServiceMehod('getMemberPIN', $params, $service);
+        $result = $this->postServiceMethod('getMemberPIN', $params, $service);
 
         return $this->handleReponse($result, $service);
     }
@@ -143,7 +143,7 @@ class EclaimsSyncController extends Controller
         ];
 
         // dd($params);
-        $result = $this->postServiceMehod('searchCaseRates', $params, $service);
+        $result = $this->postServiceMethod('searchCaseRates', $params, $service);
         return $this->handleReponse($result, $service);
     }
 
