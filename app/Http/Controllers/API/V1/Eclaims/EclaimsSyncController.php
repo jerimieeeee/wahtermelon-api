@@ -24,9 +24,6 @@ use Illuminate\Support\Facades\Http;
  */
 class EclaimsSyncController extends Controller
 {
-    /**
-     * Store a newly created resource in storage.
-     */
     public function checkWS(SoapService $service)
     {
         try {
@@ -112,9 +109,7 @@ class EclaimsSyncController extends Controller
             return $tokenResponse;
         }
     }
-    /**
-     * Store a newly created resource in storage.
-     */
+
     public function GetMemberPIN(Request $request, SoapService $service)
     {
         $params = [
@@ -126,13 +121,9 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('getMemberPIN', $params, $service);
-
         return $this->handleReponse($result, $service);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function SearchCaseRate(Request $request, SoapService $service)
     {
         $params = [
@@ -142,14 +133,72 @@ class EclaimsSyncController extends Controller
             'targetdate' => $request->targetdate ?? ''
         ];
 
-        // dd($params);
         $result = $this->postServiceMethod('searchCaseRates', $params, $service);
         return $this->handleReponse($result, $service);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    public function ValidateEsoa(Request $request, SoapService $service)
+    {
+        $params = [
+            'docMimeType' => "text/xml",
+            'hash' => $request->rvscode,
+            'key1' => "",
+            'key2' => "",
+            'iv' => "",
+            'doc' => $request->doc
+        ];
+
+        // dd($params);
+        $result = $this->postServiceMethod('validateeSOA', $params, $service);
+        return $this->handleReponse($result, $service);
+    }
+
+    public function ValidateCF5(Request $request, SoapService $service)
+    {
+        $params = [
+            "cf5" => [
+                'docMimeType' => "text/xml",
+                'hash' => $request->rvscode,
+                'key1' => "",
+                'key2' => "",
+                'iv' => "",
+                'doc' => $request->doc
+            ],
+            "eclaims" => [
+                'docMimeType' => "text/xml",
+                'hash' => $request->rvscode,
+                'key1' => "",
+                'key2' => "",
+                'iv' => "",
+                'doc' => $request->doc
+            ]
+        ];
+
+        $result = $this->postServiceMethod('validateCF5', $params, $service);
+        return $this->handleReponse($result, $service);
+    }
+
+    public function eClaimsUpload(Request $request, SoapService $service)
+    {
+        $data = PhilhealthCredential::whereProgramCode($request->program_code)->first();
+
+        try {
+            $params = [
+                'docMimeType' => "text/xml",
+                'hash' => $request->rvscode,
+                'key1' => "",
+                'key2' => "",
+                'iv' => "",
+                'doc' => $request->doc
+            ];
+
+            $result = $this->postServiceMethod('uploadeClaims', $params, $service);
+            return $this->handleReponse($result, $service);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage(), 'success' => false], 400);
+        }
+    }
+
     public function SearchHospital(Request $request, SoapService $service)
     {
         try {
@@ -170,9 +219,6 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function SearchEmployer(Request $request, SoapService $service)
     {
         try {
@@ -195,9 +241,6 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function GetDoctorPAN(Request $request, SoapService $service)
     {
         try {
@@ -224,9 +267,6 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function GetClaimStatus(Request $request, SoapService $service)
     {
         try {
@@ -254,9 +294,7 @@ class EclaimsSyncController extends Controller
         $message = [$e->getMessage()];
         return response()->json(['message' => $message, 'status' => 'Bad Request'], $status_code);
     }
-    /**
-     * Store a newly created resource in storage.
-     */
+
     public function GetVoucherDetails(Request $request, SoapService $service)
     {
         try {
@@ -278,9 +316,6 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function isClaimEligible(Request $request, SoapService $service)
     {
         try {
@@ -325,9 +360,6 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function isDoctorAccredited(Request $request, SoapService $service)
     {
         try {
@@ -348,29 +380,6 @@ class EclaimsSyncController extends Controller
 
         } catch (Exception $e) {
             return $e->getMessage();
-        }
-    }
-
-    public function eClaimsUpload(Request $request, SoapService $service)
-    {
-        $data = PhilhealthCredential::whereProgramCode($request->program_code)->first();
-
-        try {
-            $encrypted = $service->_client('eClaimsUpload', [
-                $data->username.':'.$data->software_certification_id,
-                $data->password,
-                $data->pmcc_number,
-                $request->encryptedXml
-            ]);
-
-            $decryptor = new PhilHealthEClaimsEncryptor();
-
-            return XML2JSON($decryptor->decryptPayloadDataToXml($encrypted, $data->cipher_key));
-        } catch (Exception $e) {
-            // $desc = $e->getMessage();
-
-            // return $desc;
-            return response()->json(['message' => $e->getMessage(), 'success' => false], 400);
         }
     }
 
@@ -416,29 +425,5 @@ class EclaimsSyncController extends Controller
         } catch (Exception $e) {
             return $e->getMessage();
         }
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }
