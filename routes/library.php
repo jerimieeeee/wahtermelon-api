@@ -574,4 +574,10 @@ Route::prefix('v1/libraries')->group(function () {
     Route::get('mortality-death-type', [\App\Http\Controllers\API\V1\Libraries\LibMortalityDeathTypeController::class, 'index'])->name('mortality-death-place.index');
     Route::get('mortality-cause', [\App\Http\Controllers\API\V1\Libraries\LibMortalityCauseController::class, 'index'])->name('mortality-cause.index');
 
+    // Referral
+    Route::get('referral-category', [\App\Http\Controllers\API\V1\Libraries\LibReferralCategoryController::class, 'index'])->name('referral-category.index');
+    Route::get('referral-reason', [\App\Http\Controllers\API\V1\Libraries\LibReferralReasonController::class, 'index'])->name('referral-reason.index');
+    Route::get('referral-refusal', [\App\Http\Controllers\API\V1\Libraries\LibReferralRefusalController::class, 'index'])->name('referral-refusal.index');
+    Route::get('referral-uncoordinated', [\App\Http\Controllers\API\V1\Libraries\LibReferralUncoordinatedController::class, 'index'])->name('referral-uncoordinated.index');
+
 });

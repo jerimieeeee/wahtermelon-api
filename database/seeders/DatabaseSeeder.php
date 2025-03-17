@@ -208,6 +208,10 @@ class DatabaseSeeder extends Seeder
             LibFeedbackQuestionSeeder::class,
             LibMortalityCauseSeeder::class,
             LibAbCategorySeeder::class,
+            LibReferralCategorySeeder::class,
+            LibReferralReasonSeeder::class,
+            LibReferralRefusalSeeder::class,
+            LibReferralUncoordinatedSeeder::class,
         ]);
     }
 }
