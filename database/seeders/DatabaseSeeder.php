@@ -1,6 +1,7 @@
 <?php
 
 namespace Database\Seeders;
+
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -212,6 +213,17 @@ class DatabaseSeeder extends Seeder
             LibReferralReasonSeeder::class,
             LibReferralRefusalSeeder::class,
             LibReferralUncoordinatedSeeder::class,
+            LibRapidQuestionnaireSeeder::class,
+            LibComprehensiveSeeder::class,
+            LibComprehensiveQuestionnaireSeeder::class,
+            LibAsrhClientTypeSeeder::class,
+            LibAsrhAlgorithmSeeder::class,
+            LibAsrhAlgorithmPivotSeeder::class,
+            LibServiceSeeder::class,
+            LibAsrhRefusalReasonSeeder::class,
+            LibAsrhConsentTypeSeeder::class,
+            LibGenderIdentitySeeder::class,
+            LibAsrhLivingArrangementTypeSeeder::class,
         ]);
     }
 }
