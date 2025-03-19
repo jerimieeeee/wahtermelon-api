@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Models\V1\Libraries\LibAppointment;
 use App\Models\V1\Patient\Patient;
 use App\Models\V1\PSGC\Facility;
-use App\Traits\FilterByFacility;
+// use App\Traits\FilterByFacility;
 use App\Traits\FilterByUser;
 use Dyrynda\Database\Support\CascadeSoftDeletes;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Appointment extends Model
 {
-    use HasFactory, SoftDeletes, CascadeSoftDeletes, HasUlids, FilterByUser, FilterByFacility;
+    use HasFactory, SoftDeletes, CascadeSoftDeletes, HasUlids, FilterByUser;
 
     protected $guarded = [
         'id',
@@ -31,10 +31,10 @@ class Appointment extends Model
         'appointment_date' => 'date:Y-m-d',
     ];
 
-    public function getRouteKeyName()
+    /* public function getRouteKeyName()
     {
         return 'patient_id';
-    }
+    } */
 
     protected function serializeDate(\DateTimeInterface $date)
     {

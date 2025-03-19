@@ -1035,6 +1035,7 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::get('schedule', 'index');
                 Route::post('schedule', 'store');
+                Route::put('schedule/{appointment}', 'update');
             });
     });
 

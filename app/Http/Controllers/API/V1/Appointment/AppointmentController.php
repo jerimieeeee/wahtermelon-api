@@ -48,6 +48,7 @@ class AppointmentController extends Controller
         $perPage = $request->per_page ?? self::ITEMS_PER_PAGE;
 
         $data = Appointment::selectRaw("
+                appointments.id,
                 appointments.patient_id,
                 CONCAT(patients.last_name, ',', ' ', patients.first_name) AS name,
                 appointments.facility_code,
@@ -95,7 +96,8 @@ class AppointmentController extends Controller
             })
             ->when(isset($request->referral_facility_code) && ! isset($request->facility_code), function ($query) use ($today, $request) {
                 return $query->where('appointments.referral_facility_code', $request->referral_facility_code)
-                    ->whereDate('appointment_date', '>=', $today->toDateString())
+                    // ->whereDate('appointment_date', '>=', $today->toDateString())
+                    ->whereNull('outcome_date')
                     ->groupBy('patient_id', 'facility_code', 'appointment_desc', 'appointment_date', 'modules');
             })
             ->when(! isset($request->facility_code), function ($query) {
@@ -149,7 +151,20 @@ class AppointmentController extends Controller
             })->forceDelete();
 
         foreach ($appointment as $value) {
-            Appointment::create(['patient_id' => $request->patient_id, 'appointment_code' => $value['appointment_code'], 'appointment_date' => $request->appointment_date, 'referral_facility_code' => $request->referral_facility_code, 'referral_reason' => $request->referral_reason],
+            Appointment::create(
+                [
+                    'patient_id' => $request->patient_id,
+                    'consult_id' => $request->consult_id,
+                    'appointment_code' => $value['appointment_code'],
+                    'appointment_date' => $request->appointment_date,
+                    'referral_facility_code' => $request->referral_facility_code,
+
+                    'referral_category_id' => $request->referral_category_id,
+                    'referral_reason_id' => $request->referral_reason_id,
+                    'referral_reason' => $request->referral_reason,
+                    'referral_uncoordinated_id' => $request->referral_uncoordinated_id,
+                    'uncoordinated_others' => $request->uncoordinated_others,
+                ],
                 $value);
         }
 
@@ -169,9 +184,10 @@ class AppointmentController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Appointment $appointment)
     {
-        //
+        $appointment->update($request->only(['outcome_date', 'referral_refusal_id', 'refusal_others']));
+        return response()->json(['status' => 'Update successful!'], 200);
     }
 
     /**
