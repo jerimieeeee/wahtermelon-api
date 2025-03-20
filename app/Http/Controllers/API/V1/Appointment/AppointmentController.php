@@ -119,7 +119,7 @@ class AppointmentController extends Controller
             ->when(! isset($request->year) && ! isset($request->month) && ! isset($request->patient_id) && ! isset($request->date) && ! isset($request->facility_code) && ! isset($request->referral_facility_code), function ($query) use ($today) {
                 return $query->whereDate('appointment_date', $today->toDateString());
             })
-            ->with(['category', 'reason', 'facility']);
+            ->with(['category', 'reason', 'facility', 'refusal', 'uncoordinated']);
 
         if (isset($request->filter_type) && $request->filter_type == 'calendar') {
             $data = $data->get()->groupBy(function ($item) {

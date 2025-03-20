@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Models\V1\Libraries\LibAppointment;
 use App\Models\V1\Libraries\LibReferralCategory;
 use App\Models\V1\Libraries\LibReferralReason;
+use App\Models\V1\Libraries\LibReferralRefusal;
+use App\Models\V1\Libraries\LibReferralUncoordinated;
 use App\Models\V1\Patient\Patient;
 use App\Models\V1\PSGC\Facility;
 // use App\Traits\FilterByFacility;
