@@ -72,4 +72,14 @@ class Appointment extends Model
     {
         return $this->belongsTo(LibReferralReason::class, 'referral_reason_id', 'id');
     }
+
+    public function refusal()
+    {
+        return $this->belongsTo(LibReferralRefusal::class, 'referral_refusal_id', 'id');
+    }
+
+    public function uncoordinated()
+    {
+        return $this->belongsTo(LibReferralUncoordinated::class, 'referral_uncoordinated_id', 'id');
+    }
 }

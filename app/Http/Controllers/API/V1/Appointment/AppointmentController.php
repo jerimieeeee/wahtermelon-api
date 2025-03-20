@@ -57,7 +57,12 @@ class AppointmentController extends Controller
                 appointment_date,
                 facilities.facility_name as facility_name,
                 referral_facility.facility_name as referral_facility_name,
-                referral_reason
+                referral_reason,
+                referral_reason_id,
+                referral_refusal_id,
+                referral_category_id,
+                referral_uncoordinated_id,
+                uncoordinated_others
             ")
             ->join('patients', 'appointments.patient_id', '=', 'patients.id')
             ->join('facilities', 'appointments.facility_code', '=', 'facilities.code')
