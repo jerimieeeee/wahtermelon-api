@@ -67,7 +67,12 @@ class AppointmentController extends Controller
             })
             ->when(isset($request->patient_id), function ($query) use ($request, $today) {
                 return $query->wherePatientId($request->patient_id)
-                    ->whereDate('appointment_date', '>=', $today->toDateString());
+                    ->whereDate('appointment_date', '>=', $today->toDateString())
+                    ->orWhere(function ($q) use ($request) {
+                        // Show all referral with no outcome on appointment list
+                        $q->whereNull('outcome_date')
+                            ->where('appointment_code' , '=', 'REF');
+                    });
             })
             ->when(isset($request->year), function ($query) use ($request) {
                 return $query->whereYear('appointment_date', $request->year);
@@ -108,7 +113,8 @@ class AppointmentController extends Controller
             })
             ->when(! isset($request->year) && ! isset($request->month) && ! isset($request->patient_id) && ! isset($request->date) && ! isset($request->facility_code) && ! isset($request->referral_facility_code), function ($query) use ($today) {
                 return $query->whereDate('appointment_date', $today->toDateString());
-            });
+            })
+            ->with(['category', 'reason', 'facility']);
 
         if (isset($request->filter_type) && $request->filter_type == 'calendar') {
             $data = $data->get()->groupBy(function ($item) {

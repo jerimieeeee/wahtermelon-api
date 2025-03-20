@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LibReferralReason extends Model
 {
-    public $primaryKey = 'code';
+    public $primaryKey = 'id';
 
     public $incrementing = false;
 

@@ -6,5 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class LibReferralCategory extends Model
 {
+    public $primaryKey = 'code';
     public $timestamps = false;
+    public $incrementing = false;
+
+    protected $keyType = 'string';
 }

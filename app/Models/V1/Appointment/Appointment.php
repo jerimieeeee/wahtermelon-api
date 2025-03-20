@@ -4,6 +4,8 @@ namespace App\Models\V1\Appointment;
 
 use App\Models\User;
 use App\Models\V1\Libraries\LibAppointment;
+use App\Models\V1\Libraries\LibReferralCategory;
+use App\Models\V1\Libraries\LibReferralReason;
 use App\Models\V1\Patient\Patient;
 use App\Models\V1\PSGC\Facility;
 // use App\Traits\FilterByFacility;
@@ -59,5 +61,15 @@ class Appointment extends Model
     public function appointment(): BelongsTo
     {
         return $this->belongsTo(LibAppointment::class, 'appointment_code', 'code');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(LibReferralCategory::class, 'referral_category_id', 'code');
+    }
+
+    public function reason()
+    {
+        return $this->belongsTo(LibReferralReason::class, 'referral_reason_id', 'id');
     }
 }
