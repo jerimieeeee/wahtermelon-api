@@ -72,12 +72,17 @@ class AppointmentController extends Controller
             })
             ->when(isset($request->patient_id), function ($query) use ($request, $today) {
                 return $query->wherePatientId($request->patient_id)
-                    ->whereDate('appointment_date', '>=', $today->toDateString())
-                    ->orWhere(function ($q) use ($request) {
-                        // Show all referral with no outcome on appointment list
-                        $q->whereNull('outcome_date')
-                            ->where('appointment_code' , '=', 'REF');
+                    ->where(function ($q) use ($today) {
+                        $q->where(function ($query) {
+                            $query->where('appointment_code', 'REF')
+                                ->whereNull('outcome_date'); // Get REF records without outcome_date
+                        })
+                        ->orWhere(function ($query) use ($today) {
+                            $query->where('appointment_code', '!=', 'REF')
+                                ->whereDate('appointment_date', '>=', $today->toDateString()); // Get non-REF records where appointment_date >= today
+                        });
                     });
+
             })
             ->when(isset($request->year), function ($query) use ($request) {
                 return $query->whereYear('appointment_date', $request->year);
