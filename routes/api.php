@@ -1035,6 +1035,7 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::get('schedule', 'index');
                 Route::post('schedule', 'store');
+                Route::put('schedule/{appointment}', 'update');
             });
     });
 
@@ -1323,6 +1324,20 @@ Route::prefix('v1')->group(function () {
                 // Route::post('eclaims-xml', 'store');
             });
 
+        Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsRthController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('eclaims-rth', 'index');
+                Route::post('eclaims-rth', 'store');
+                Route::post('create-rth-required-xml', 'createRequiredXml');
+            });
+        Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsRthDocumentController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('eclaims-rth-doc', 'index');
+                Route::post('eclaims-rth-doc', 'store');
+                Route::delete('eclaims-rth-doc/{eclaimsDoc}', 'destroy');
+            });
     });
 
     Route::prefix('gbv-report')->group(function () {
@@ -1450,6 +1465,43 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::get('record', 'index');
                 Route::post('record', 'store');
+            });
+    });
+
+    Route::prefix('asrh')->group(function () {
+        Route::controller(App\Http\Controllers\API\V1\Adolescent\ConsultAsrhRapidController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('rapid', 'index');
+                Route::get('rapid/{consultAsrhRapid}', 'show');
+                Route::post('rapid', 'store');
+                Route::put('rapid/{consultAsrhRapid}', 'update');
+            });
+        Route::controller(App\Http\Controllers\API\V1\Adolescent\ConsultAsrhRapidAnswerController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('rapid-answer', 'index');
+                Route::post('rapid-answer', 'store');
+                Route::put('rapid-answer/{consultAsrhRapidAnswer}', 'update');
+            });
+        Route::controller(App\Http\Controllers\API\V1\Adolescent\ConsultAsrhComprehensiveController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('comprehensive', 'index');
+                Route::get('comprehensive/{consultAsrhComprehensive}', 'show');
+                Route::post('comprehensive', 'store');
+                Route::put('comprehensive/{consultAsrhComprehensive}', 'update');
+            });
+    });
+
+    Route::prefix('patient-services')->group(function () {
+        Route::controller(App\Http\Controllers\API\V1\Patient\PatientServiceController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('service', 'index');
+                Route::post('service', 'store');
+                Route::get('service/{patientService}', 'show');
+                Route::put('service/{patientService}', 'update');
             });
     });
 
