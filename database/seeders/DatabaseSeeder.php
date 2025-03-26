@@ -224,6 +224,7 @@ class DatabaseSeeder extends Seeder
             LibAsrhConsentTypeSeeder::class,
             LibGenderIdentitySeeder::class,
             LibAsrhLivingArrangementTypeSeeder::class,
+            LibItemClaimSeeder::class
         ]);
     }
 }
