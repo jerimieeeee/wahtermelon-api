@@ -24,13 +24,10 @@ class EclaimseSoaXmlService
 
         // $transmittalNumber = 'test';
         $root = [
-            'rootElementName' => 'eCLAIMS',
+            'rootElementName' => 'eSOA',
             '_attributes' => [
-                'pUserName' => '',
-                'pUserPassword' => '',
-                'pHospitalCode' => $creds->pmcc_number,
-                'pHospitalEmail' => '',
-                'pServiceProvider' => 'WAH',
+                'pHciPan' => '',
+                'pHciTransmittalId' => '',
             ],
         ];
 
@@ -42,12 +39,27 @@ class EclaimseSoaXmlService
         $documents = $this->documents();
 
         $array = [];
-        $array['eTRANSMITTAL'] = $etransmittal;
-        $array['eTRANSMITTAL']['CLAIM'] = [$claim];
+        $array['SummaryOfFees'] = $etransmittal;
+        $array['SummaryOfFees'][0]['RoomAndBoard'] = $etransmittal;
+        $array['SummaryOfFees'][0]['DrugsAndMedicine'] = $etransmittal;
+        $array['SummaryOfFees'][0]['LaboratoryAndDiagnostic'] = $etransmittal;
+        $array['SummaryOfFees'][0]['OperatingRoomFees'] = $etransmittal;
+        $array['SummaryOfFees'][0]['MedicalSupplies'] = $etransmittal;
+        $array['SummaryOfFees'][0]['Others'] = $etransmittal;
+        $array['SummaryOfFees'][0]['PhilHealth'] = $etransmittal;
+        $array['SummaryOfFees'][0]['Balance'] = $etransmittal;
+
+        $array['ProfessionalFees'][0]['ProfessionalFee'] = $etransmittal;
+        $array['ProfessionalFees'][0]['PhilHealth'] = $etransmittal;
+        $array['ProfessionalFees'][0]['Balance'] = $etransmittal;
+
+        $array['ItemizedBillingItems'][0]['ItemizedBillingItem'] = $etransmittal;
+
+        /* $array['eTRANSMITTAL']['CLAIM'] = [$claim];
         $array['eTRANSMITTAL']['CLAIM'][0]['CF1'] = $cf1;
         $array['eTRANSMITTAL']['CLAIM'][0]['CF2'] = $cf2;
         $array['eTRANSMITTAL']['CLAIM'][0]['ALLCASERATE'] = $allcaserate;
-        $array['eTRANSMITTAL']['CLAIM'][0]['DOCUMENTS'] = $documents;
+        $array['eTRANSMITTAL']['CLAIM'][0]['DOCUMENTS'] = $documents; */
 
         // $request->case_info['patient_id']
         // $request->case_info['caserate_code']
