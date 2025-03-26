@@ -407,7 +407,6 @@ class EclaimsSyncController extends Controller
         return $this->handleReponse($result, $service);
     }
 
-    A
     /* public function GetClaimStatus(Request $request, SoapService $service)
     {
         try {
