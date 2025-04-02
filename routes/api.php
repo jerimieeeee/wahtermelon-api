@@ -1293,6 +1293,7 @@ Route::prefix('v1')->group(function () {
                 Route::post('upload-claim', 'eClaimsUpload');
                 Route::post('get-claims-map', 'getUploadedClaimsMap');
                 Route::post('add-required-docs', 'addRequiredDocument');
+                Route::post('generate-pbef', 'generatePbef');
             });
         Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsCaserateListController::class)
             ->middleware(('auth:api'))

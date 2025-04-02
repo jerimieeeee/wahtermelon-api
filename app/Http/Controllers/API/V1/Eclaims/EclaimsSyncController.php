@@ -35,11 +35,26 @@ class EclaimsSyncController extends Controller
         }
     }
 
+    public function getPhilhealthAccreditation($request) {
+        if($request->program_code) {
+            $data = PhilhealthCredential::where('program_code', $request->program_code)->first();
+        } else {
+            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+        }
+    }
+
     public function handleReponse($result, $service)
     {
         $cipherKey = "PHilheaLthDuMmyZ04073";
+        // return $result->status();
         if($result->status() == 200) {
-            return json_decode($service->decryptResponse($result, $cipherKey));
+            $decryptedResponse = $service->decryptResponse($result, $cipherKey);
+
+            if (isJson($decryptedResponse)) {
+                return json_decode($decryptedResponse);
+            } else {
+                return $decryptedResponse; // Return the raw response if it's not JSON
+            }
         } else {
             return $result;
         }
@@ -49,13 +64,10 @@ class EclaimsSyncController extends Controller
     {
         try {
             $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
-            $args = [
-                'accreditationNo' => 'M01027454',
-                'softwareCertificateId' => 'ECLAIMS-3.0-Z04073-DUMMY'
-            ];
+
             $response = Http::withHeaders([
-                'accreditationNo' => 'M01027454',
-                'softwareCertificateId' => 'ECLAIMS-3.0-Z04073-DUMMY'
+                'accreditationNo' => $data->accreditation_number,
+                'softwareCertificateId' => $data->software_certification_id
             ])->get(config('app.eclaims_url').'/getToken');
 
             if ($response->successful()) {
@@ -89,6 +101,7 @@ class EclaimsSyncController extends Controller
                     'Content-Type' => 'application/json',
                 ])->post(config('app.eclaims_url').'/'.$methodName, $params);
 
+                // dd($response->json());
                 if ($response->successful()) {
                     try {
                         return $response;
@@ -194,8 +207,8 @@ class EclaimsSyncController extends Controller
         // This method allows the caller to retrieve case rate amounts for target benefit packages, including
         // different applicable periods.
         $params = [
-            'icdcode' => $request->icdcode ?? '',
-            'rvscode' => $request->rvscode ?? '',
+            'icdcode' => $request->icd ?? '',
+            'rvscode' => $request->rvs ?? '',
             'description' => $request->description ?? '',
             'targetdate' => $request->targetdate ?? ''
         ];
@@ -256,14 +269,17 @@ class EclaimsSyncController extends Controller
         // This method retrieves the PhilHealth Accreditation Number (PAN) of a health care professional
         // (HCP) using the professional's complete name and date of birth.
         $params = [
-            'lastname' => $request->lastname,
-            'firstname' => $request->firstname,
-            'middlename' => $request->middlename,
-            'suffix' => $request->suffix,
+            'lastname' => strtoupper($request->lastname),
+            'firstname' => strtoupper($request->firstname),
+            'middlename' => strtoupper($request->middlename),
+            'suffix' => strtoupper($request->suffix),
             'birthdate' => $request->birthdate
         ];
 
-        $result = $this->postServiceMethod('getDoctorPAN', $params, $service);
+        $jsonParams =  json_encode($params);
+        $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
+
+        $result = $this->postServiceMethod('getDoctorPAN', $payloadData, $service);
         return $this->handleReponse($result, $service);
     }
 
@@ -272,14 +288,17 @@ class EclaimsSyncController extends Controller
         // This method will generate a token as authorization key to access API methods using the encrypted
         // Accreditation Number and Sofware Certification ID of the health facility.
         $params = [
-            'lastname' => $request->lastname,
-            'firstname' => $request->firstname,
-            'middlename' => $request->middlename,
-            'suffix' => $request->suffix,
+            'lastname' => strtoupper($request->last_name),
+            'firstname' => strtoupper($request->first_name),
+            'middlename' => strtoupper($request->middle_name),
+            'suffix' => strtoupper($request->suffix_name),
             'birthdate' => $request->birthdate,
         ];
 
-        $result = $this->postServiceMethod('getMemberPIN', $params, $service);
+        $jsonParams =  json_encode($params);
+        $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
+
+        $result = $this->postServiceMethod('getMemberPIN', $payloadData, $service);
         return $this->handleReponse($result, $service);
     }
 
@@ -320,10 +339,11 @@ class EclaimsSyncController extends Controller
         // This method allows searching for an employed member's employer using the PhilHealth
         // Employer Number (PEN) and/or employer name.
         $params = [
-            'philhealthno' => $request->philhealthno,
-            'employername' => $request->employername,
+            'philhealthno' => strtoupper($request->philhealthno),
+            'employername' => strtoupper($request->employername),
         ];
 
+        // return $params;
         $result = $this->postServiceMethod('searchEmployer', $params, $service);
         return $this->handleReponse($result, $service);
     }
@@ -360,38 +380,40 @@ class EclaimsSyncController extends Controller
     public function isClaimEligible(Request $request, SoapService $service)
     {
         $params = [
-            'hospitalCode' => $request->hospitalCode,
+            'hospitalCode' => 'Z04073',
             'isForOPDHemodialysisClaim' => 'N',
-            'memberPIN' => $request->memberPIN,
+            'memberPIN' => $request->member_pin,
             'memberBasicInformation' => [
-                "lastname" => $request->member_lastname,
-                "firstname" => $request->member_firstname,
-                "middlename" => $request->member_middlename,
-                "maidenname" => $request->member_maidenname,
-                "suffix" => $request->member_suffix,
-                "sex" => $request->member_sex,
-                "dateOfBirth" => $request->member_dateOfBirth,
+                "lastname" => $request->member_last_name,
+                "firstname" => $request->member_first_name,
+                "middlename" => $request->member_middle_name,
+                "maidenname" => $request->member_maidenname ?? '',
+                "suffix" => $request->member_suffix_name ?? '',
+                "sex" => $request->member_gender,
+                "dateOfBirth" => $request->member_birthdate,
             ],
-            'patientIs' => $request->patientIs,
-            'admissionDate' => $request->admissionDate,
-            'patientPIN' => $request->patientPIN,
-            'PatientBasicInformation' => [
-                "lastname" => $request->patient_lastname,
-                "firstname" => $request->patient_firstname,
-                "middlename" => $request->patient_middlename,
-                "maidenname" => $request->patient_maidenname,
-                "suffix" => $request->patient_suffix,
-                "sex" => $request->patient_sex,
-                "dateOfBirth" => $request->patient_dateOfBirth,
+            'patientIs' => $request->patient_is,
+            'admissionDate' => $request->admission_date,
+            'patientPIN' => $request->patient_pin,
+            'patientBasicInformation' => [
+                "lastname" => $request->patient_last_name,
+                "firstname" => $request->patient_first_name,
+                "middlename" => $request->patient_middle_name,
+                "maidenname" => $request->patient_maidenname ?? '',
+                "suffix" => $request->patient_suffix_name ?? '',
+                "sex" => $request->patient_gender,
+                "dateOfBirth" => $request->patient_birthdate,
             ],
-            'membershipType' => $request->membershipType,
-            'pEN' => $request->pEN,
-            'employerName' => $request->employerName,
-            'isFinal' => $request->isFinal,
-            'hospitalCode' => $request->hospitalCode,
+            'membershipType' => $request->membership_type,
+            'pEN' => $request->pEN ?? '',
+            'employerName' => $request->employerName ?? '',
+            'isFinal' => 'Y',
         ];
 
-        $result = $this->postServiceMethod('isClaimEligible', $params, $service);
+        $jsonParams =  json_encode($params);
+        $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
+
+        $result = $this->postServiceMethod('isClaimEligible', $payloadData, $service);
         return $this->handleReponse($result, $service);
     }
 
@@ -399,12 +421,13 @@ class EclaimsSyncController extends Controller
     {
         // This method retrieves the current server version
         $params = [
-            'accreno' => $request->accreno,
-            'referenceno' => $request->referenceno
+            'accreno' => 'M01027454',
+            'referenceno' => $request->referenceno,
         ];
 
-        $result = $this->postServiceMethod('getServerVersion', $params, $service);
-        return $this->handleReponse($result, $service);
+        $result = $this->postServiceMethod('generatePBEFPDF', $params, $service);
+        // return $decryptedResponse = $service->decryptResponse($result, 'PHilheaLthDuMmyZ04073');
+        return ['result' => $this->handleReponse($result, $service)];
     }
 
     /* public function GetClaimStatus(Request $request, SoapService $service)
