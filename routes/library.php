@@ -607,4 +607,8 @@ Route::prefix('v1/libraries')->group(function () {
 
     Route::get('living-arrangement', [\App\Http\Controllers\API\V1\Libraries\LibAsrhLivingArrangementTypeController::class, 'index'])->name('living-arrangement.index');
     Route::get('living-arrangement/{livingArrangementType}', [\App\Http\Controllers\API\V1\Libraries\LibAsrhLivingArrangementTypeController::class, 'show'])->name('living-arrangement.show');
+
+    // LIB ITEM CLAIMS
+    Route::get('item-claims', [\App\Http\Controllers\API\V1\Libraries\LibItemClaimController::class, 'index'])->name('item-claims.index');
+    Route::get('item-claims/{itemClaim}', [\App\Http\Controllers\API\V1\Libraries\LibItemClaimController::class, 'show'])->name('item-claims.show');
 });

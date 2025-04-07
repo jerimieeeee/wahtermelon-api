@@ -1506,4 +1506,14 @@ Route::prefix('v1')->group(function () {
             });
     });
 
+    Route::prefix('item-lists')->group(function () {
+        Route::controller(App\Http\Controllers\API\V1\ItemList\ItemListController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('item-list', 'index');
+                Route::post('item-list', 'store');
+                Route::delete('item-list/{itemList}', 'destroy');
+            });
+    });
+
 });

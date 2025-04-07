@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignUuid('user_id')->index()->constrained();
 
             $table->string('added_item')->nullable();
-            $table->foreignId('lib_item_id')->references('id')->on('lib_item_claims')->nullable();
+            $table->foreignId('lib_item_id')->nullable()->constrained('lib_item_claims');
             $table->unsignedInteger('quantity');
             $table->decimal('unit_price', 10, 2);
             $table->timestamps();
