@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::table('medicine_prescriptions', function (Blueprint $table) {
             $table->decimal('unit_price', 10, 2)->after('quantity')->nullable();
+            $table->decimal('total_price', 10, 2)->after('unit_price')->nullable();
         });
     }
 
@@ -23,6 +24,7 @@ return new class extends Migration
     {
         Schema::table('medicine_prescriptions', function (Blueprint $table) {
             $table->dropColumn('unit_price');
+            $table->dropColumn('total_price');
         });
     }
 };

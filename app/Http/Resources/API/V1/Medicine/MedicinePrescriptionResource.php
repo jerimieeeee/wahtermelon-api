@@ -46,6 +46,7 @@ class MedicinePrescriptionResource extends JsonResource
             'frequency' => $this->whenLoaded('durationFrequency'),
             'quantity' => $this->quantity,
             'unit_price' => $this->unit_price,
+            'total_price' => $this->total_price,
             'quantity_preparation' => $this->when(! $this->relationLoaded('quantityPreparation'), $this->quantity_preparation),
             'preparation' => $this->whenLoaded('quantityPreparation'),
             'medicine_route_code' => $this->when(! $this->relationLoaded('medicineRoute'), $this->medicine_route_code),

@@ -51,6 +51,7 @@ class MedicinePrescriptionRequest extends FormRequest
             'duration_frequency' => 'required:exists:lib_medicine_duration_frequencies,code',
             'quantity' => 'required:numeric',
             'unit_price' => 'nullable|numeric',
+            'total_price' => 'nullable|numeric',
             'quantity_preparation' => 'required:exists:lib_medicine_preparations,code',
             'medicine_route_code' => 'required:exists:lib_medicine_routes,code',
             'remarks' => 'nullable',
