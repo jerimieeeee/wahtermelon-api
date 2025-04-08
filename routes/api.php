@@ -226,6 +226,11 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::post('feedback', 'store');
             });
+        Route::controller(\App\Http\Controllers\API\V1\Consultation\ConsultItemSupplyController::class)
+            ->middleware('auth:api')
+            ->group(function () {
+                Route::post('item-supplies', 'store');
+            });
     });
 
     //Maternal Care APIs
@@ -1338,6 +1343,14 @@ Route::prefix('v1')->group(function () {
                 Route::get('eclaims-rth-doc', 'index');
                 Route::post('eclaims-rth-doc', 'store');
                 Route::delete('eclaims-rth-doc/{eclaimsDoc}', 'destroy');
+            });
+
+        Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsEsoaController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('eclaims-esoa', 'index');
+                Route::post('eclaims-esoa', 'store');
+                Route::put('eclaims-esoa/{eclaimsEsoa}', 'update');
             });
     });
 

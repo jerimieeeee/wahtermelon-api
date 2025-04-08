@@ -192,7 +192,8 @@ class ConsultController extends Controller
                             'quantityPreparation',
                             'dispensing'
                         ]);
-                    }
+                    },
+                    'consultItems.itemList.libItemClaim'
                 ]);
             })
             ->defaultSort($request->sort ?? 'consult_date')
