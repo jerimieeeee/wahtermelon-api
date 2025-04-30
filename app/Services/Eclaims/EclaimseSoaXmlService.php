@@ -8,347 +8,187 @@ use App\Models\V1\PhilHealth\PhilhealthCredential;
 use Carbon\Carbon;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Spatie\ArrayToXml\ArrayToXml;
+use Illuminate\Support\Str;
 
 class EclaimseSoaXmlService
 {
-    public function createXml($transmittalNumber, $patientId, $request)
+    public function createXml($request)
     {
-        $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
-            ->where('program_code', ($request->program_desc == 'cc' || $request->program_desc == 'fp' ? 'mc' : $request->program_desc))
-            ->first();
-        // return $creds = auth()->user()->eclaimsCredential($request->program_desc);//PhilhealthCredential::whereFacilityCode($request->facility_code)->whereProgramCode($request->program_desc)->first();
-        if (empty($transmittalNumber)) {
-            $prefix = $creds->accreditation_number.date('Ym');
-            $transmittalNumber = IdGenerator::generate(['table' => 'eclaims_uploads', 'field' => 'pHospitalTransmittalNo', 'length' => 20, 'prefix' => $prefix, 'reset_on_prefix_change' => true]);
-        }
-
-        // $transmittalNumber = 'test';
         $root = [
             'rootElementName' => 'eSOA',
             '_attributes' => [
-                'pHciPan' => '',
-                'pHciTransmittalId' => '',
+                'pHciPan' => 'M01027454',
+                'pHciTransmittalId' => 'M0102745420250400012'
             ],
         ];
 
-        $etransmittal = $this->etransmittal($transmittalNumber);
-        $claim = $this->claim($transmittalNumber);
-        $cf1 = $this->cf1($patientId);
-        $cf2 = $this->cf2($request, $patientId);
-        $allcaserate = $this->allcaserate($request);
-        $documents = $this->documents();
+        $summary_of_fees = $this->summary($request);
+        $summary_prof_fees = $this->summaryOfProfFees($request);
+        $itemized_items = $this->itemizedItem($request);
 
         $array = [];
-        $array['SummaryOfFees'] = $etransmittal;
-        $array['SummaryOfFees'][0]['RoomAndBoard'] = $etransmittal;
-        $array['SummaryOfFees'][0]['DrugsAndMedicine'] = $etransmittal;
-        $array['SummaryOfFees'][0]['LaboratoryAndDiagnostic'] = $etransmittal;
-        $array['SummaryOfFees'][0]['OperatingRoomFees'] = $etransmittal;
-        $array['SummaryOfFees'][0]['MedicalSupplies'] = $etransmittal;
-        $array['SummaryOfFees'][0]['Others'] = $etransmittal;
-        $array['SummaryOfFees'][0]['PhilHealth'] = $etransmittal;
-        $array['SummaryOfFees'][0]['Balance'] = $etransmittal;
+        $array['SummaryOfFees'] = $summary_of_fees;
+        $array['ProfessionalFees'] = $summary_prof_fees;
+        $array['ItemizedBillingItems'] = $itemized_items;
 
-        $array['ProfessionalFees'][0]['ProfessionalFee'] = $etransmittal;
-        $array['ProfessionalFees'][0]['PhilHealth'] = $etransmittal;
-        $array['ProfessionalFees'][0]['Balance'] = $etransmittal;
-
-        $array['ItemizedBillingItems'][0]['ItemizedBillingItem'] = $etransmittal;
-
-        /* $array['eTRANSMITTAL']['CLAIM'] = [$claim];
-        $array['eTRANSMITTAL']['CLAIM'][0]['CF1'] = $cf1;
-        $array['eTRANSMITTAL']['CLAIM'][0]['CF2'] = $cf2;
-        $array['eTRANSMITTAL']['CLAIM'][0]['ALLCASERATE'] = $allcaserate;
-        $array['eTRANSMITTAL']['CLAIM'][0]['DOCUMENTS'] = $documents; */
-
-        // $request->case_info['patient_id']
-        // $request->case_info['caserate_code']
-
-        // return $array;
         $result = new ArrayToXml($array, $root, true, 'UTF-8');
-        $xml = $result->dropXmlDeclaration()->toXml();
+        return $xml = $result->dropXmlDeclaration()->toXml();
 
         return ['transmittalNumber' => $transmittalNumber, 'xml' => $xml, 'cipher_key' => $creds->cipher_key];
     }
 
-    public function documents()
+    public function summary($request)
     {
+        $summaryFees = $request['esoa_summary']['SummaryOfFees'];
+        $room_and_board = $this->getSummaryValue($summaryFees, 'RoomAndBoard');
+        $drugs_and_medicines = $this->getSummaryValue($summaryFees, 'DrugsAndMedicine');
+        $medical_supplies = $this->getSummaryValue($summaryFees, 'MedicalSupplies');
+        $operating_rooms = $this->getSummaryValue($summaryFees, 'OperatingRoomFees');
+        $others = $this->getSummaryValue($summaryFees, 'Others');
+        $laboratories = $this->getSummaryValue($summaryFees, 'LaboratoryAndDiagnostic');
 
-    }
-
-    public function etransmittal($transmittalNumber)
-    {
-        return [
+        $philhealth = [
             '_attributes' => [
-                'pHospitalTransmittalNo' => $transmittalNumber,
-                'pTotalClaims' => '1',
-            ],
+                'pTotalCaseRateAmount' => $summaryFees['PhilHealth']['pTotalCaseRateAmount']
+            ]
         ];
-    }
 
-    public function claim($transmittalNumber)
-    {
-        return [
+        $balance = [
             '_attributes' => [
-                'pClaimNumber' => $transmittalNumber,
-                'pTrackingNumber' => '',
-                'pPhilhealthClaimType' => 'ALL-CASE-RATE',
-                'pPatientType' => 'O',
-                'pIsEmergency' => 'N',
-            ],
-        ];
-    }
-
-    public function cf1($id)
-    {
-        $cf1 = [];
-        // $patient = Patient::selectRaw('id AS patientID, first_name, middle_name, last_name, suffix_name, gender, birthdate, mobile_number');
-        $data = Patient::selectRaw('last_name, first_name, middle_name, suffix_name, birthdate, gender, mobile_number,
-                    philhealth_id, membership_type_id, employer_pin, employer_name,
-                    mobile_number, philhealth_id, address,
-                    member_birthdate, member_gender, member_relation_id, member_pin, member_last_name,
-                    member_first_name, member_middle_name, member_suffix_name,
-                    barangays.name AS barangay_name, municipalities.name AS muncipality_name, provinces.name AS province_name,
-                    philhealth_cat_id')
-            ->join('patient_philhealth', 'patients.id', '=', 'patient_philhealth.patient_id')
-            ->join('household_members', 'patients.id', '=', 'household_members.patient_id')
-            ->join('household_folders', 'household_members.household_folder_id', '=', 'household_folders.id')
-            ->join('barangays', 'household_folders.barangay_code', '=', 'barangays.psgc_10_digit_code')
-            ->join('municipalities', 'barangays.geographic_id', '=', 'municipalities.id')
-            ->join('provinces', 'municipalities.geographic_id', '=', 'provinces.id')
-            ->join('lib_philhealth_membership_categories', 'patient_philhealth.membership_category_id', '=', 'lib_philhealth_membership_categories.id')
-            ->where('patients.id', '=', $id)
-            ->orderBy('effectivity_year', 'DESC')
-            ->first();
-
-        return EclaimsXmlCf1Resource::make($data)->resolve(); //[$cf1];
-    }
-
-    public function allcaserate($request)
-    {
-        $allcaserate = [
-            'CASERATE' => [
-                '_attributes' => [
-                    'pCaseRateCode' => $request->caserate_code,
-                    'pICDCode' => '',
-                    'pRVSCode' => $request->code,
-                    'pCaseRateAmount' => (int) $request->caserate_fee,
-                ],
-            ],
+                'pAmount' => $summaryFees['Balance']['pAmount']
+            ]
         ];
 
-        return $allcaserate;
-    }
-
-    public function cf2($request, $id)
-    {
-        $cf2 = [
-            '_attributes' => [
-                'pPatientReferred' => 'N',
-                'pReferredIHCPAccreCode' => '',
-                'pAdmissionDate' => Carbon::parse($request->admission_date)->format('m-d-Y'),
-                'pAdmissionTime' => $request->admission_time,
-                'pDischargeDate' => Carbon::parse($request->discharge_date)->format('m-d-Y'),
-                'pDischargeTime' => $request->discharge_time,
-                'pDisposition' => 'I',
-                'pExpiredDate' => '',
-                'pExpiredTime' => '',
-                'pReferralIHCPAccreCode' => '',
-                'pReferralReasons' => '',
-                'pAccommodationType' => 'N',
-                'pHasAttachedSOA' => 'N',
-            ],
-        ];
-
-        $diagnosis = [
-            '_attributes' => [
-                'pAdmissionDiagnosis' => $request->admit_dx,
-            ],
-            'DISCHARGE' => [
-                '_attributes' => [
-                    'pDischargeDiagnosis' => $request->discharge_dx,
-                ],
-                'RVSCODES' => [
-                    '_attributes' => [
-                        'pRelatedProcedure' => $request->description,
-                        'pRVSCode' => $request->code,
-                        'pProcedureDate' => Carbon::parse($request->attendant_sign_date)->format('m-d-Y'),
-                        'pLaterality' => 'N',
-                    ],
-                ],
-            ],
-        ];
-
-        if ($request->program_desc === 'tb') {
-            $special = $this->tbdots($request);
-        }
-
-        if ($request->program_desc === 'cc') {
-            $special = $this->ncp($request);
-        }
-
-        if($request->program_desc === 'mc') {
-            $special = $this->mcp($request);
-        }
-
-        if($request->program_desc === 'ab') {
-            $special = $this->abp($request);
-        }
-
-
-        if($request->enough_benefit_flag){
-            $consumption = [
-                '_attributes' => [
-                    'pEnoughBenefits' => 'Y'
-                ],
-                'BENEFITS' => [
-                    '_attributes' => [
-                        'pTotalHCIFees' => (int) $request->hci_fee,
-                        'pTotalProfFees' => (int) $request->prof_fee,
-                        'pGrandTotal' => (int) $request->caserate_fee,
-                    ],
-                ],
-            ];
-        } else {
-            $philhealth = Patient::selectRaw('membership_type_id')
-                ->join('patient_philhealth', 'patients.id', '=', 'patient_philhealth.patient_id')
-                ->where('patients.id', '=', $id)
-                ->orderBy('effectivity_year', 'DESC')
-                ->first();
-
-            $consumption = [
-                '_attributes' => [
-                    'pEnoughBenefits' => 'N'
-                ],
-                'HCIFEES' => [
-                    '_attributes' => [
-                        'pTotalActualCharges' => (int) $request->hci_pTotalActualCharges,
-                        'pDiscount' => (int) $request->hci_pDiscount,
-                        'pPhilhealthBenefit' => (int) $request->hci_pPhilhealthBenefit,
-                        'pTotalAmount' => (int) $request->hci_pTotalAmount,
-                        'pMemberPatient' => $philhealth->membership_type_id == 'MM' ? 'Y' : 'N',
-                        'pHMO' => $request->hmo_flag ? 'Y' : 'N',
-                        'pOthers' => $request->others_flag ? 'Y' : 'N',
-                    ],
-                ],
-                'PROFFEES' => [
-                    '_attributes' => [
-                        'pTotalActualCharges' => (int) $request->hci_pTotalActualCharges,
-                        'pDiscount' => (int) $request->hci_pDiscount,
-                        'pPhilhealthBenefit' => (int) $request->hci_pPhilhealthBenefit,
-                        'pTotalAmount' => (int) $request->hci_pTotalAmount,
-                        'pMemberPatient' => $philhealth->membership_type_id == 'MM' ? 'Y' : 'N',
-                        'pHMO' => $request->hmo_flag ? 'Y' : 'N',
-                        'pOthers' => $request->others_flag ? 'Y' : 'N',
-                    ],
-                ],
-                'PURCHASES' => [
-                    '_attributes' => [
-                        'pDrugsMedicinesSupplies' => $request->meds_flag ? 'Y' : 'N',
-                        'pDMSTotalAmount' => (int) $request->meds_pDMSTotalAmount,
-                        'pExaminations' => $request->meds_pExaminations_flag ? 'Y' : 'N',
-                        'pExamTotalAmount' => (int) $request->meds_pExamTotalAmount
-                    ],
-                ]
-            ];
-        }
-
-
-        $professional = [
-            '_attributes' => [
-                'pDoctorAccreCode' => $request->attendant_accreditation_code,
-                'pDoctorLastName' => $request->attendant_last_name,
-                'pDoctorFirstName' => $request->attendant_first_name,
-                'pDoctorMiddleName' => $request->attendant_middle_name,
-                'pDoctorSuffix' => $request->attendant_suffix_name,
-                'pWithCoPay' => 'N',
-                'pDoctorCoPay' => '',
-                'pDoctorSignDate' => Carbon::parse($request->attendant_sign_date)->format('m-d-Y'),
-            ],
-        ];
-        //substr_replace(substr_replace($request->attendant_accreditation_code, '-', 11, 0), '-', 4, 0)
         $array = [];
-        $array = $cf2;
-        $array['DIAGNOSIS'] = $diagnosis;
-
-        if(isset($special)) {
-            $array['SPECIAL'] = $special;
-        } else {
-            $array['SPECIAL'] = [''];
-        }
-
-        $array['PROFESSIONALS'] = $professional;
-        $array['CONSUMPTION'] = $consumption;
+        $array['RoomAndBoard'] = $room_and_board;
+        $array['DrugsAndMedicine'] = $drugs_and_medicines;
+        $array['LaboratoryAndDiagnostic'] = $laboratories;
+        $array['OperatingRoomFees'] = $operating_rooms;
+        $array['MedicalSupplies'] = $medical_supplies;
+        $array['Others'] = $others;
+        $array['PhilHealth'] = $philhealth;
+        $array['Balance'] = $balance;
 
         return $array;
     }
 
-    public function mcp($request)
-    {
+    public function dummySet($data, $varName) {
         return [
-            'MCP' => [
+            'SummaryOfFee' => [
                 '_attributes' => [
-                    'pCheckUpDate1' => Carbon::parse($request->pCheckUpDate1)->format('m-d-Y'),
-                    'pCheckUpDate2' => Carbon::parse($request->pCheckUpDate2)->format('m-d-Y'),
-                    'pCheckUpDate3' => Carbon::parse($request->pCheckUpDate3)->format('m-d-Y'),
-                    'pCheckUpDate4' => Carbon::parse($request->pCheckUpDate4)->format('m-d-Y'),
-                ],
-            ],
+                    'pChargesNetOfApplicableVat' => "0.00",
+                    'pSeniorCitizenDiscount' => "0.00",
+                    'pPWDDiscount' => "0.00",
+                    'pPCSO' => "0.00",
+                    'pDSWD' => "0.00",
+                    'pDOHMAP' => "0.00",
+                    'pHMO' => "0.00"
+                ]
+            ]
         ];
     }
 
-    public function ncp($request)
+    public function getSummaryValue($data, $varName)
     {
         return [
-            'NCP' => [
+            'SummaryOfFee' => [
                 '_attributes' => [
-                    'pEssentialNewbornCare' => $request->pEssentialNewbornCare,
-                    'pNewbornHearingScreeningTest' => $request->pNewbornHearingScreeningTest,
-                    'pNewbornScreeningTest' => $request->pNewbornScreeningTest,
-                    'pFilterCardNo' => $request->pFilterCardNo,
-                ],
-                'ESSENTIAL' => [
-                    '_attributes' => [
-                        'pDrying' => 'Y',
-                        'pSkinToSkin' => 'Y',
-                        'pCordClamping' => 'Y',
-                        'pProphylaxis' => 'Y',
-                        'pWeighing' => 'Y',
-                        'pVitaminK' => 'Y',
-                        'pBCG' => 'Y',
-                        'pNonSeparation' => 'Y',
-                        'pHepatitisB' => 'Y',
-                    ],
-                ],
-            ],
+                    'pChargesNetOfApplicableVat' => $data[$varName]['pChargesNetOfApplicableVat'],
+                    'pSeniorCitizenDiscount' => $data[$varName]['pSeniorCitizenDiscount'],
+                    'pPWDDiscount' => $data[$varName]['pPWDDiscount'],
+                    'pPCSO' => $data['RoomAndBoard']['pPCSO'],
+                    'pDSWD' => $data['RoomAndBoard']['pDSWD'],
+                    'pDOHMAP' => $data['RoomAndBoard']['pDOHMAP'],
+                    'pHMO' => $data['RoomAndBoard']['pHMO']
+                ]
+            ]
         ];
     }
 
-    public function tbdots($request)
+    public function summaryOfProfFees($request)
     {
-        return [
-            'TBDOTS' => [
-                '_attributes' => [
-                    'pTBType' => $request->pTBType,
-                    'pNTPCardNo' => $request->pNTPCardNo,
-                ],
-            ],
+        $professional_fee = $request['esoa_prof']['ProfessionalFees'][0]['ProfessionalFee'];
+        $professional_info = [
+            '_attributes' => [
+                'pPAN' => $professional_fee['ProfessionalInfo']['pPAN'],
+                'pFirstName' => Str::upper($professional_fee['ProfessionalInfo']['pFirstName']),
+                'pMiddleName' => Str::upper($professional_fee['ProfessionalInfo']['pMiddleName']),
+                'pLastName' => Str::upper($professional_fee['ProfessionalInfo']['pLastName']),
+                'pSuffixName' => Str::upper($professional_fee['ProfessionalInfo']['pSuffixName'])
+            ]
         ];
+
+        $summary_of_fee = [
+            '_attributes' => [
+                'pChargesNetOfApplicableVat' => $professional_fee['SummaryOfFee']['pChargesNetOfApplicableVat'],
+                'pSeniorCitizenDiscount' => $professional_fee['SummaryOfFee']['pSeniorCitizenDiscount'],
+                'pPWDDiscount' => $professional_fee['SummaryOfFee']['pPWDDiscount'],
+                'pPCSO' => $professional_fee['SummaryOfFee']['pPCSO'],
+                'pDSWD' => $professional_fee['SummaryOfFee']['pDSWD'],
+                'pDOHMAP' => $professional_fee['SummaryOfFee']['pDOHMAP'],
+                'pHMO' => $professional_fee['SummaryOfFee']['pHMO']
+            ]
+        ];
+
+        $philhealth = [
+            '_attributes' => [
+                'pTotalCaseRateAmount' => $request['esoa_prof']['ProfessionalFees'][0]['PhilHealth']['pTotalCaseRateAmount']
+            ]
+        ];
+
+        $balance = [
+            '_attributes' => [
+                'pAmount' => $request['esoa_prof']['ProfessionalFees'][0]['Balance']['pAmount']
+            ]
+        ];
+
+        $array = [];
+        $array['ProfessionalFee']['ProfessionalInfo'] = $professional_info;
+        $array['ProfessionalFee']['SummaryOfFee'] = $summary_of_fee;
+        $array['PhilHealth'] = $philhealth;
+        $array['Balance'] = $balance;
+
+        return $array;
     }
 
-    public function abp($request)
+    public function itemizedItem($request)
     {
-        return [
-            'ABP' => [
+        $item_list = $request['esoa_items']['ItemizedBillingItems'];
+
+        $array = [];
+
+        foreach($item_list as $key => $value)
+        {
+            $item = [
                 '_attributes' => [
-                    'pDay0ARV' => Carbon::parse($request->pDay0ARV)->format('m-d-Y'),
-                    'pDay3ARV' => Carbon::parse($request->pDay3ARV)->format('m-d-Y'),
-                    'pDay7ARV' => Carbon::parse($request->pDay7ARV)->format('m-d-Y'),
-                    'pRIG' => Carbon::parse($request->pRIG)->format('m-d-Y'),
-                    'pABPOthers' => Carbon::parse($request->pABPOthers)->format('m-d-Y'),
-                    'pABPSpecify' => $request->pABPSpecify,
-                ],
-            ],
-        ];
+                    'pServiceDate' => $value['ItemizedBillingItem']['pServiceDate'],
+                    'pItemCode' => $value['ItemizedBillingItem']['pItemCode'],
+                    'pCategory' => $value['ItemizedBillingItem']['pCategory'],
+                    'pItemName' => $value['ItemizedBillingItem']['pItemName'],
+                    'pUnitOfMeasurement' => $value['ItemizedBillingItem']['pUnitOfMeasurement'],
+                    'pUnitPrice' => $value['ItemizedBillingItem']['pUnitPrice'],
+                    'pQuantity' => $value['ItemizedBillingItem']['pQuantity'],
+                    'pTotalAmount' => $value['ItemizedBillingItem']['pTotalAmount']
+                ]
+            ];
+
+            $array['ItemizedBillingItem'][] = $item;
+        }
+
+        if(empty($item_list)){
+            $array['ItemizedBillingItem'][] = [
+                '_attributes' => [
+                    'pServiceDate' => $value['ItemizedBillingItem']['pServiceDate'],
+                    'pItemCode' => $value['ItemizedBillingItem']['pItemCode'],
+                    'pCategory' => $value['ItemizedBillingItem']['pCategory'],
+                    'pItemName' => $value['ItemizedBillingItem']['pItemName'],
+                    'pUnitOfMeasurement' => $value['ItemizedBillingItem']['pUnitOfMeasurement'],
+                    'pUnitPrice' => $value['ItemizedBillingItem']['pUnitPrice'],
+                    'pQuantity' => $value['ItemizedBillingItem']['pQuantity'],
+                    'pTotalAmount' => $value['ItemizedBillingItem']['pTotalAmount']
+                ]
+            ];
+        }
+        return $array;
     }
 }
