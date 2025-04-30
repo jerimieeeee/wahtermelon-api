@@ -229,6 +229,7 @@ Route::prefix('v1')->group(function () {
         Route::controller(\App\Http\Controllers\API\V1\Consultation\ConsultItemSupplyController::class)
             ->middleware('auth:api')
             ->group(function () {
+                Route::get('item-supplies', 'index');
                 Route::post('item-supplies', 'store');
             });
     });
@@ -1299,6 +1300,7 @@ Route::prefix('v1')->group(function () {
                 Route::post('get-claims-map', 'getUploadedClaimsMap');
                 Route::post('add-required-docs', 'addRequiredDocument');
                 Route::post('generate-pbef', 'generatePbef');
+                Route::post('validate-esoa', 'ValidateEsoa');
             });
         Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsCaserateListController::class)
             ->middleware(('auth:api'))
@@ -1320,6 +1322,10 @@ Route::prefix('v1')->group(function () {
                 Route::post('eclaims-upload', 'store');
                 Route::post('create-enc-xml', 'createEncXml');
                 Route::post('create-required-xml', 'createRequiredXml');
+                Route::post('export-xml', 'exportXML');
+                Route::post('import-xml', 'importXML');
+
+
             });
         Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsUploadDocumentController::class)
             ->middleware(('auth:api'))
