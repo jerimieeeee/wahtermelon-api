@@ -10,6 +10,8 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Http;
+use Spatie\ArrayToXml\ArrayToXml;
+use App\Services\Eclaims\EclaimseSoaXmlService;
 
 /**
  * @authenticated
@@ -43,15 +45,36 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    public function handleReponse($result, $service)
+    public function handleReponse($result, $service, $hash = null)
     {
         $cipherKey = "PHilheaLthDuMmyZ04073";
-        // return $result->status();
+        // return gettype($result);
+        // return $result;
         if($result->status() == 200) {
+            if($hash != null) {
+                $result = json_decode($result);
+                $result->result->hash = $hash;
+                $result->result->key1 = "";
+                $result->result->key2 = "";
+                $result = json_encode($result, true);
+
+                $result = new \Illuminate\Http\Client\Response(
+                    new \GuzzleHttp\Psr7\Response(
+                        200, // status code
+                        ['Content-Type' => 'application/json'],
+                        $result // updated body
+                    )
+                );
+            }
             $decryptedResponse = $service->decryptResponse($result, $cipherKey);
 
+            // return(is_string($decryptedResponse));
             if (isJson($decryptedResponse)) {
                 return json_decode($decryptedResponse);
+            } else if (is_string($decryptedResponse) && str_starts_with(trim($decryptedResponse), '<')) {
+                $xml = simplexml_load_string($decryptedResponse);
+                $json = json_encode($xml);
+                return $json;
             } else {
                 return $decryptedResponse; // Return the raw response if it's not JSON
             }
@@ -65,9 +88,14 @@ class EclaimsSyncController extends Controller
         try {
             $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
 
-            $response = Http::withHeaders([
+            /* $response = Http::withHeaders([
                 'accreditationNo' => $data->accreditation_number,
                 'softwareCertificateId' => $data->software_certification_id
+            ])->get(config('app.eclaims_url').'/getToken'); */
+
+            $response = Http::withHeaders([
+                'accreditationNo' => 'M01027454',
+                'softwareCertificateId' => 'ECLAIMS-3.0-Z04073-DUMMY'
             ])->get(config('app.eclaims_url').'/getToken');
 
             if ($response->successful()) {
@@ -123,7 +151,43 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    public function ValidateEsoa(Request $request, SoapService $service)
+
+    public function getServiceMethod($methodName, $params, SoapService $service) {
+        $tokenResponse = $this->GetToken($service);
+
+        if($tokenResponse->status() == 200) {
+            $decodedResponse = $tokenResponse->getData(true);
+            try {
+                // return $params;
+                $response = Http::withHeaders([
+                    'token' => $decodedResponse['token'],
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                ])->get(config('app.eclaims_url').'/'.$methodName, $params);
+
+                // return ($response);
+                if ($response->successful()) {
+                    try {
+                        return $response;
+                    } catch (\Exception $e) {
+                        return response()->json(['error' => 'Failed to parse response'], 500);
+                    }
+                } else {
+                    return response()->json(['error' => $response->body()], 500);
+                }
+            } catch (\Exception $e) {
+                return response()->json([
+                    'error' => 'Exception occurred: ' . $e->getMessage(),
+                    'status' => 500
+                ], 500);
+            }
+
+        } else {
+            return $tokenResponse;
+        }
+    }
+
+    public function ValidateEsoa(Request $request, SoapService $service, EclaimseSoaXmlService $eclaimseSoaXmlService)
     {
         // This method validates an encrypted eSOA XML file against the Document Type Definition (DTD),
         // ensuring compliance with the required data format and valid values set by PhilHealth.
@@ -131,18 +195,36 @@ class EclaimsSyncController extends Controller
         // After successful validation, the eSOA XML must be encrypted using the PhilHealth Public Key
         // and submitted as an attachment to electronic claims through the EclaimsUpload method, with
         // the Document Type set to ESA.
-        $params = [
-            'docMimeType' => "text/xml",
-            'hash' => $request->rvscode,
-            'key1' => "",
-            'key2' => "",
-            'iv' => "",
-            'doc' => $request->doc
+
+        $esoaXML = $eclaimseSoaXmlService->createXml($request->all());
+        $root = [
+            'rootElementName' => 'eSOA',
+            '_attributes' => [
+                'pHciPan' => 'M01027454',
+                'pHciTransmittalId' => 'M0102745420250400012'
+            ],
         ];
 
-        // dd($params);
-        $result = $this->postServiceMethod('validateeSOA', $params, $service);
-        return $this->handleReponse($result, $service);
+        $xml = simplexml_load_string($esoaXML, "SimpleXMLElement", LIBXML_NOCDATA);
+        $json = json_encode($xml, true);
+        $array = json_decode($json, true);
+
+        $xml = new ArrayToXml($array, $root, true, 'UTF-8');
+        //raw xml
+        $xml_final = $xml->dropXmlDeclaration()->toXml();
+
+        //return encrypted xml
+        $payloadData = json_decode($service->encryptData($xml_final, 'PHilheaLthDuMmyZ04073'));
+
+        $result = $this->postServiceMethod('validateeSOA', $payloadData, $service);
+        $response = $this->handleReponse($result, $service);
+        $json_encoded = json_encode($response);
+        if( $json_encoded ) {
+            return response($xml->dropXmlDeclaration()->toXml(), 200)
+            ->header('Content-Type', 'application/xml');
+        } else {
+            return $response;
+        }
     }
 
     public function ValidateCF5(Request $request, SoapService $service)
@@ -184,22 +266,10 @@ class EclaimsSyncController extends Controller
         // based on the eClaims XML Elements Attribute Definition table.
         // The transmission date serves as the official date received for the uploaded claims, which will
         // be used to measure the Turnaround Time (TAT).
-        $data = PhilhealthCredential::whereProgramCode($request->program_code)->first();
-        try {
-            $params = [
-                'docMimeType' => "text/xml",
-                'hash' => $request->rvscode,
-                'key1' => "",
-                'key2' => "",
-                'iv' => "",
-                'doc' => $request->doc
-            ];
-
-            $result = $this->postServiceMethod('uploadeClaims', $params, $service);
-            return $this->handleReponse($result, $service);
-        } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage(), 'success' => false], 400);
-        }
+        $payloadData = json_decode($request->encryptedXml);
+        // return $payloadData->hash;
+        $result = $this->postServiceMethod('uploadeClaims', $payloadData, $service);
+        return $this->handleReponse($result, $service, $payloadData->hash);
     }
 
     public function SearchCaseRate(Request $request, SoapService $service)
@@ -220,20 +290,18 @@ class EclaimsSyncController extends Controller
     public function addRequiredDocument(Request $request, SoapService $service)
     {
         // This method allows the addition of required documents in compliance with RTH claims.
+        $payloadData = json_decode($request->encryptedXml);
         $params = [
-            "pSeriesLhioNo" => $request->pSeriesLhioNo,
-            "pXML" => [
-                'docMimeType' => "text/xml",
-                'hash' => $request->rvscode,
-                'key1' => "",
-                'key2' => "",
-                'iv' => "",
-                'doc' => $request->doc
-            ]
+            "pSeriesLhioNo" => $request->pClaimSeriesLhio,
+            "pXML" => $payloadData
         ];
 
+        // return $payloadData->hash;
         $result = $this->postServiceMethod('addRequiredDocument', $params, $service);
         return $this->handleReponse($result, $service);
+
+        /* $result = $this->postServiceMethod('addRequiredDocument', $params, $service);
+        return $this->handleReponse($result, $service); */
     }
 
     public function eclaimsFileCheck(Request $request, SoapService $service)
@@ -257,11 +325,11 @@ class EclaimsSyncController extends Controller
         // This method allows the retrieval of the processing status of one or more claims using claim series
         // numbers.
         $params = [
-            'serieslhionos' => $request->serieslhionos,
+            'serieslhionos' => $request->series_lhio,
         ];
 
-        $result = $this->postServiceMethod('getClaimStatus', $params, $service);
-        return $this->handleReponse($result, $service);
+        $result = $this->getServiceMethod('getClaimStatus', $params, $service);
+        return $this->handleReponse($result, $service, '1');
     }
 
     public function GetDoctorPAN(Request $request, SoapService $service)
@@ -315,7 +383,10 @@ class EclaimsSyncController extends Controller
             'receiptTicketNumber' => $request->receiptTicketNumber
         ];
 
-        $result = $this->postServiceMethod('getUploadedClaimsMap', $params, $service);
+        // $jsonParams =  json_encode($params);
+        // $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
+
+        $result = $this->getServiceMethod('getUploadedClaimsMap', $params, $service);
         return $this->handleReponse($result, $service);
     }
 
@@ -327,11 +398,12 @@ class EclaimsSyncController extends Controller
         // getClaimStatus method if a voucher has already been prepared for the claim’s payment. Note that
         // a single voucher may contain multiple claims.
         $params = [
-            'voucherNo' => $request->voucherNo
+            'voucherno' => $request->voucherNo
         ];
 
-        $result = $this->postServiceMethod('getVoucherDetails', $params, $service);
-        return $this->handleReponse($result, $service);
+        $result = $this->getServiceMethod('getVoucherDetails', $params, $service);
+        // return $result;
+        return $this->handleReponse($result, $service, '1');
     }
 
     public function SearchEmployer(Request $request, SoapService $service)
@@ -430,6 +502,19 @@ class EclaimsSyncController extends Controller
         return ['result' => $this->handleReponse($result, $service)];
     }
 
+    public function isDoctorAccredited(Request $request, SoapService $service)
+    {
+        // This method retrieves the current server version
+        $params = [
+            'accrecode' => $request->accrecode,
+            'admissiondate' => $request->admissiondate,
+            'dischargedate' => $request->admissiondate
+        ];
+
+        $result = $this->postServiceMethod('isDoctorAccredited', $params, $service);
+        // return $decryptedResponse = $service->decryptResponse($result, 'PHilheaLthDuMmyZ04073');
+        return ['result' => $this->handleReponse($result, $service)];
+    }
     /* public function GetClaimStatus(Request $request, SoapService $service)
     {
         try {
