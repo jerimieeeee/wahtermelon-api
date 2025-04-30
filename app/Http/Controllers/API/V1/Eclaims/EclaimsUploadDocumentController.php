@@ -36,14 +36,17 @@ class EclaimsUploadDocumentController extends Controller
      */
     public function store(EclaimsUploadDocumentRequest $request)
     {
+
         if ($request->hasFile('doc')) {
+            $fileName = '';
+            $name = '';
+            $file = $request->file('doc');
+
             $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
                 ->where('program_code', $request->program_desc != 'cc' ? $request->program_desc : 'mc')
                 ->first();
 
             $service = new SoapService();
-
-            $file = $request->file('doc');
 
             $publicKeyFileName = file_get_contents(storage_path('philhealth/pnpki_philhealth_eclaims_auth_cert.pem')); //Storage::get('public/pnpki_philhealth_eclaims_auth_cert.pem');
             $encryptor = new PhilHealthEClaimsEncryptor();
@@ -53,32 +56,55 @@ class EclaimsUploadDocumentController extends Controller
             $encryptor->setPassword2UsingHexStr('');
             $encryptor->setIVUsingHexStr('');
 
-            $fileName = '';
-            $name = '';
             $extension = $file->getClientOriginalExtension();
+            $origFileName = $file->getClientOriginalName();
+
+
             if ($request->doc_type_code === 'OTH') {
                 $origFileName = $file->getClientOriginalName();
                 if($request->required == 'Y') {
                     $name = $request->doc_type_code.'_required_'.$origFileName.'.enc';
+                    $orig_name = $request->doc_type_code.'_required_'.$origFileName;
                 } else {
                     $name = $request->doc_type_code.'_'.$origFileName.'.enc';
+                    $orig_name = $request->doc_type_code.'_'.$origFileName;
                 }
-            } else {
+            } /* else if ($request->doc_type_code === 'ESA') {
+                if($request->required == 'Y') {
+                    $name = 'ESA_required.xml.enc';
+                } else {
+                    $name = 'ESA.xml.enc';
+                }
+            } */ else {
                 if($request->required == 'Y') {
                     $name = $request->doc_type_code.'_required.'.$extension.'.enc';
+                    $orig_name = $request->doc_type_code.'_required.'.$extension;
                 } else {
                     $name = $request->doc_type_code.'.'.$extension.'.enc';
+                    $orig_name = $request->doc_type_code.'.'.$extension;
                 }
             }
             $fileName = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$name;
+            $orig_fileName = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$orig_name;
+
+            $origSaveFileName = storage_path('philhealth/uploads/').$request->pHospitalTransmittalNo.'-'.$orig_name;
+
+            $contentType = $request->doc_type_code == 'ESA' ? 'text/xml' : 'application/pdf';
+            Storage::disk('spaces')->put($orig_fileName, file_get_contents($file->getRealPath()), ['visibility' => 'public', 'ContentType' => $contentType]);
+            // Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
 
             $uxFileToEncrypt = $file;
-            $uxMimeType = $file->getMimeType();
             $uxSaveFileName = storage_path('philhealth/uploads/').$request->pHospitalTransmittalNo.'-'.$name;
 
-            $encryptor->encryptImageFile($uxFileToEncrypt, $uxMimeType, $uxSaveFileName);
+            // if($request->doc_type_code !== 'ESA') {
+                $uxMimeType = $file->getMimeType();
+                $encryptor->encryptImageFile($uxFileToEncrypt, $uxMimeType, $uxSaveFileName);
+            // } else {
+                // $file->move(storage_path('philhealth/uploads'), $request->pHospitalTransmittalNo.'-'.$name);
+                // file_put_contents($uxSaveFileName, file_get_contents($file->getRealPath()));
+            // }
 
-            Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
+            Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => $contentType]);
             $url = Storage::disk('spaces')->url($fileName);
 
             if ($request->doc_type_code === 'OTH') {
