@@ -7,15 +7,30 @@ use App\Http\Resources\API\V1\Consultation\ConsultItemSupplyResource;
 use App\Models\V1\Consultation\ConsultItemSupply;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ConsultItemSupplyController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $itemSupplies = QueryBuilder::for(ConsultItemSupply::class)
+        ->when(isset($request->consult_id), function ($q) use ($request) {
+            $q->where('consult_id', '=', $request->consult_id);
+        })
+        ->when(isset($request->category) && $request->category != 'Others', function ($q) use ($request) {
+            $q->whereHas('itemList.libItemClaim', function ($q) use ($request) {
+                $q->where('category', $request->category);
+            });
+        })
+        ->when(isset($request->category) && $request->category == 'Others', function ($q) use ($request) {
+            $q->whereDoesntHave('itemList.libItemClaim');
+        })
+        ->with(['itemList.libItemClaim']);
+
+        return ConsultItemSupplyResource::collection($itemSupplies->get());
     }
 
     /**
