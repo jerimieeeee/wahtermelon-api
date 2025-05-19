@@ -153,7 +153,6 @@ class DentalReportService
                             DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND service_id IN(7, 4)
-                                AND NOT
                                 AND(TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 59)
                             THEN
                                 patients.id
