@@ -6644,7 +6644,7 @@ class DentalConsolidatedOHSReportService
                     ")
             ->join('patients', 'consults.patient_id', '=', 'patients.id')
             ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
-            ->leftJoin('dental_medical_socials', 'dental_oral_health_conditions.patient_id', '=', 'dental_medical_socials.patient_id')
+            ->leftJoin('dental_medical_socials', 'consults.patient_id', '=', 'dental_medical_socials.patient_id')
             ->join('users', 'consults.user_id', '=', 'users.id')
             ->wherePtGroup('dn')
             ->whereBetween(DB::raw('DATE(consult_date)'), [$request->start_date, $request->end_date])
