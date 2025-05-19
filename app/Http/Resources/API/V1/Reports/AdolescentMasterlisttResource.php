@@ -41,7 +41,6 @@ class AdolescentMasterlisttResource extends JsonResource
             'sexually_active' => isset($this->patient->socialHistory->sexually_active) ? ($this->patient->socialHistory->sexually_active === 'Y' ? 'YES' : 'NO') : null,
             'risky_behavior' => isset($this->patient->socialHistory->risky_behavior) ? ($this->patient->socialHistory->risky_behavior ? 'YES' : 'NO') : null,
             'with_family_planning' => isset($this->patient->pregnancyHistory->with_family_planning) ? ($this->patient->pregnancyHistory->with_family_planning === 'Y' ? 'YES' : 'NO') : null,
-            'question3' => $this->answersQuestion3 ?? null,
             'abuse_history' => isset($this->answersQuestion3)
                 ? ($this->answersQuestion3->answer === '1'
                     ? 'YES'

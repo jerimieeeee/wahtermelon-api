@@ -46,158 +46,178 @@ class DentalReportService
     {
         return DB::table('consults')
             ->selectRaw("
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
                                 AND orally_fit_flag = 1
-                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 12 AND 59 THEN
-                                1
+                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 12 AND 59
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
                             END) AS 'male_12_59_months_orally_fit',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
                                 AND orally_fit_flag = 1
-                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 12 AND 59 THEN
-                                1
+                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 12 AND 59
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
                             END) AS 'female_12_59_months_orally_fit',
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
                             	AND service_id IN(7, 6, 1)
-                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 0 AND 8 THEN
-                                1
+                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 0 AND 11
+                            THEN
+                                patients.id
                             ELSE
-                                0
-                            END) + SUM(
-                            CASE WHEN patients.gender = 'M'
-                            	AND service_id IN(7, 6, 1)
-                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 9 AND 11 THEN
-                                1
-                            ELSE
-                                0
+                                NULL
                             END) AS 'male_0_11_months_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
-                                AND service_id IN(7, 17, 15, 8)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 1 AND 4 THEN
-                                1
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                            	AND service_id IN(7, 6, 1)
+                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 0 AND 11
+                            THEN
+                                patients.id
                             ELSE
-                                0
-                            END) AS 'male_1_4_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
-                                AND service_id IN(7, 17, 15, 8)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 5 AND 9 THEN
-                                1
-                            ELSE
-                                0
-                            END) AS 'male_5_9_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
-                                AND service_id IN(7, 4)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 19 THEN
-                                1
-                            ELSE
-                                0
-                            END) AS 'male_10_19_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
-                                AND service_id IN(7, 4)
-                                AND(TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 59) THEN
-                                1
-                            ELSE
-                                0
-                            END) AS 'male_20_59_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
-                                AND service_id IN(7, 4)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) >= 60 THEN
-                                1
-                            ELSE
-                                0
-                            END) AS 'male_60_above_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'M'
-                                AND service_id IN(1, 6, 7)
-                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 0 AND 8 THEN
-                                1
-                            ELSE
-                                0
-                            END) + SUM(
-                            CASE WHEN patients.gender = 'F'
-                                AND service_id IN(1, 6, 7, 17)
-                                AND TIMESTAMPDIFF(MONTH, patients.birthdate, consult_date) BETWEEN 9 AND 11 THEN
-                                1
-                            ELSE
-                                0
+                                NULL
                             END) AS 'female_0_11_months_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
                                 AND service_id IN(7, 17, 15, 8)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 1 AND 4 THEN
-                                1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 1 AND 4
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
+                            END) AS 'male_1_4_years_bohc',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND service_id IN(7, 17, 15, 8)
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 1 AND 4
+                            THEN
+                                patients.id
+                            ELSE
+                                NULL
                             END) AS 'female_1_4_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
-                                AND service_id IN(7, 15, 8)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 5 AND 9 THEN
-                                1
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                AND service_id IN(7, 17, 15, 8)
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 5 AND 9
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
+                            END) AS 'male_5_9_years_bohc',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND service_id IN(7, 17, 15, 8)
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 5 AND 9
+                            THEN
+                                patients.id
+                            ELSE
+                                NULL
                             END) AS 'female_5_9_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
                                 AND service_id IN(7, 4)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 19 THEN
-                                1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 19
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
+                            END) AS 'male_10_19_years_bohc',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND service_id IN(7, 4)
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 19
+                            THEN
+                                patients.id
+                            ELSE
+                                NULL
                             END) AS 'female_10_19_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
                                 AND service_id IN(7, 4)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 59 THEN
-                                1
+                                AND(TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 59)
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
+                            END) AS 'male_20_59_years_bohc',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND service_id IN(7, 4)
+                                AND(TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 59)
+                            THEN
+                                patients.id
+                            ELSE
+                                NULL
                             END) AS 'female_20_59_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
                                 AND service_id IN(7, 4)
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) >= 60 THEN
-                                1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) >= 60
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
+                            END) AS 'male_60_above_bohc',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND service_id IN(7, 4)
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) >= 60
+                            THEN
+                                patients.id
+                            ELSE
+                                NULL
                             END) AS 'female_60_above_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
                                 AND service_id IN(7, 4)
                                 AND is_pregnant = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 14 THEN
-                                1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 14
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
                             END) AS 'pregnant_women_10_14_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
                                 AND service_id IN(7, 4)
                                 AND is_pregnant = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 15 AND 19 THEN
-                                1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 15 AND 19
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
                             END) AS 'pregnant_women_15_19_years_bohc',
-                        SUM(
-                            CASE WHEN patients.gender = 'F'
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
                                 AND service_id IN(7, 4)
                                 AND is_pregnant = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 49 THEN
-                                1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 49
+                            THEN
+                                patients.id
                             ELSE
-                                0
+                                NULL
                             END) AS 'pregnant_women_20_49_years_bohc'
                     ")
             ->join('patients', 'consults.patient_id', '=', 'patients.id')
