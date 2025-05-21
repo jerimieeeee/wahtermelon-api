@@ -60,12 +60,168 @@ class AdolescentReportService
                         ) AS 'female_15_to_19_registered',
                         SUM(
                             CASE
-                                WHEN patients.created_at BETWEEN ? AND ?
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patients.created_at) BETWEEN 10 AND 19
+                                WHEN patients.gender = 'M'
+                                AND consult_asrh_rapids.id IS NOT NULL
+                                AND consult_asrh_rapids.assessment_date = (
+                                    SELECT
+                                        MIN(inner_assessment.assessment_date)
+                                    FROM
+                                        consult_asrh_rapids AS inner_assessment
+                                    WHERE
+                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS 'male_female_total_registered'
+                        ) AS 'male_10_to_14_assessed_headsss',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consult_asrh_rapids.id IS NOT NULL
+                                AND consult_asrh_rapids.assessment_date = (
+                                    SELECT
+                                        MIN(inner_assessment.assessment_date)
+                                    FROM
+                                        consult_asrh_rapids AS inner_assessment
+                                    WHERE
+                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_assessed_headsss',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND client_type = 'referred'
+                                AND lib_asrh_client_type_code = '04'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.referral_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_referred_by_peer_educators',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND client_type = 'referred'
+                                AND lib_asrh_client_type_code = '04'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 15 AND 19
+                                AND consult_asrh_rapids.referral_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_referred_by_peer_educators',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND client_type = 'referred'
+                                AND lib_asrh_client_type_code = '04'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.referral_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_referred_by_peer_educators',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND client_type = 'referred'
+                                AND lib_asrh_client_type_code = '04'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 15 AND 19
+                                AND consult_asrh_rapids.referral_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_referred_by_peer_educators',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_dental_visits'
                 ",
                 [
                 //male_10_to_14_registered
@@ -80,13 +236,53 @@ class AdolescentReportService
                 //female_15_to_19_registered
                 $request->start_date . ' 00:00:00', // Start of the day
                 $request->end_date . ' 23:59:59',    // End of the day
-                //male_female_total_registered
+                //male_10_to_14_adolescent_visits
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_15_to_19_adolescent_visits
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_10_to_14_adolescent_visits
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_15_to_19_adolescent_visits
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_10_to_14_referred_by_peer_educators
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_15_to_19_referred_by_peer_educators
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_10_to_14_referred_by_peer_educators
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_15_to_19_referred_by_peer_educators
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_10_to_14_dental_visits
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_15_to_19_dental_visits
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_10_to_14_dental_visits
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_15_to_19_dental_visits
                 $request->start_date . ' 00:00:00', // Start of the day
                 $request->end_date . ' 23:59:59',    // End of the day
             ])
             ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
+            ->leftJoin('consults', function($join) {
+                $join->on('patients.id', '=', 'consults.patient_id')
+                    ->whereColumn('consults.consult_date', '>=', 'consult_asrh_rapids.assessment_date');
+            })
+            ->leftJoin('patient_services', function($join) {
+                $join->on('patients.id', '=', 'patient_services.patient_id')
+                    ->whereNull('patient_services.deleted_at');
+            })
             ->join('users', 'patients.user_id', '=', 'users.id')
-//            ->where('patients.facility_code', auth()->user()->facility_code);
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             });

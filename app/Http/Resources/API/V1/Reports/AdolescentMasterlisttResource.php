@@ -24,7 +24,7 @@ class AdolescentMasterlisttResource extends JsonResource
             'age' => ! empty($this->patient->birthdate) ? Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->y.' Year(s), '.Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->m.' Month(s), '.Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->d.' Day(s)' : '',
             'gender' => $this->patient->gender,
             'gender_identity' => $this->patient->gender_identity->desc ?? null,
-            'birthdate' => $this->patient->birthdate,
+            'birthdate' => $this->patient->birthdate->format('Y-m-d'),
             'living_arrangement' => $this->living_arrangement_type->desc ?? null,
             'area_of_residence' => $this->patient->householdFolder->barangay->name,
             'mobile_number' => $this->patient->mobile_number,
@@ -60,10 +60,10 @@ class AdolescentMasterlisttResource extends JsonResource
                 })()
                 : '',
             'gravidity_parity' => $this->patient->pregnancyHistory ?? null,
-            'height' => $this->vitalsAsrh->patient_height ?? null,
-            'weight' => $this->vitalsAsrh->patient_weight ?? null,
-            'bmi' => $this->vitalsAsrh->patient_bmi ?? null,
-            'bmi_class' => $this->vitalsAsrh->patient_bmi_class ?? null,
+            'height' => $this->patient->vitalsAsrh->patient_height ?? null,
+            'weight' => $this->patient->vitalsAsrh->patient_weight ?? null,
+            'bmi' => $this->patient->vitalsAsrh->patient_bmi ?? null,
+            'bmi_class' => $this->patient->vitalsAsrh->patient_bmi_class ?? null,
             'blood_pressure' => isset($this->vitalsAsrh) && $this->vitalsAsrh->bp_systolic && $this->vitalsAsrh->bp_diastolic
                 ? $this->vitalsAsrh->bp_systolic . '/' . $this->vitalsAsrh->bp_diastolic
                 : null,
