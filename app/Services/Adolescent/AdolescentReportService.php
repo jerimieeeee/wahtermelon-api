@@ -216,12 +216,82 @@ class AdolescentReportService
                             CASE
                                 WHEN patients.gender = 'M'
                                 AND patient_services.lib_service_id = 'IRON'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                AND patient_services.service_date BETWEEN ? AND ?
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS 'female_15_to_19_dental_visits'
+                        ) AS 'male_10_to_14_iron',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                AND patient_services.service_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_iron',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                AND patient_services.service_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_iron',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                AND patient_services.service_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_iron',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                    AND vaccine_id IN ('TDGR7', 'MRGR7', 'HPV')
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                    AND patient_vaccines.vaccine_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS male_10_to_14_immunization,
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                    AND vaccine_id IN ('TDGR7', 'MRGR7', 'HPV')
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                    AND patient_vaccines.vaccine_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS male_15_to_19_immunization,
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                    AND vaccine_id IN ('TDGR7', 'MRGR7', 'HPV')
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                    AND patient_vaccines.vaccine_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS female_10_to_14_immunization,
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                    AND vaccine_id IN ('TDGR7', 'MRGR7', 'HPV')
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                    AND patient_vaccines.vaccine_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS female_15_to_19_immunization
                 ",
                 [
                 //male_10_to_14_registered
@@ -272,8 +342,33 @@ class AdolescentReportService
                 //female_15_to_19_dental_visits
                 $request->start_date . ' 00:00:00', // Start of the day
                 $request->end_date . ' 23:59:59',    // End of the day
+                //male_10_to_14_iron
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_15_to_19_iron
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_10_to_14_iron
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_15_to_19_iron
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_10_to_14_immunization
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //male_15_to_19_immunization
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_10_to_14_immunization
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
+                //female_15_to_19_immunization
+                $request->start_date . ' 00:00:00', // Start of the day
+                $request->end_date . ' 23:59:59',    // End of the day
             ])
             ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
+            ->leftJoin('patient_vaccines', 'patients.id', '=', 'patient_vaccines.patient_id')
             ->leftJoin('consults', function($join) {
                 $join->on('patients.id', '=', 'consults.patient_id')
                     ->whereColumn('consults.consult_date', '>=', 'consult_asrh_rapids.assessment_date');
