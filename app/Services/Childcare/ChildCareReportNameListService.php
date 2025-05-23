@@ -420,8 +420,23 @@ class ChildCareReportNameListService
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'medicine_prescriptions.facility_code', 'medicine_prescriptions.patient_id');
             })
+            ->whereIn('medicine_prescriptions.patient_id', function ($query) {
+                $query->select('patient_id')
+                    ->from('medicine_prescriptions')
+                    ->whereNull('deleted_at')
+                    ->whereIn('konsulta_medicine_code', [
+                        'ALBED0000000006SUS1400195BOTTL',
+                        'ALBED0000000006SUS1400231BOTTL',
+                        'ALBED0000000006SUS1400379BOTTL',
+                        'ALBED0000000006SUS1400469BOTTL',
+                        'ALBED0000000034TAB490000000000'
+                    ])
+                    ->groupBy('patient_id')
+                    ->havingRaw('COUNT(*) >= 2');
+            })
             ->whereNull('medicine_prescriptions.deleted_at')
-            ->whereBetween('medicine_prescriptions.prescription_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('medicine_prescriptions.prescription_date', [$request->start_date, $request->end_date])
+            ->groupBy('patients.id');
     }
 
     public function get_sick_infant_children_namelist($request)

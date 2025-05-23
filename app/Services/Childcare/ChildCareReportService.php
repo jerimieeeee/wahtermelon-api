@@ -2585,128 +2585,128 @@ class ChildCareReportService
     {
         return DB::table('medicine_prescriptions')
             ->selectRaw("
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_1_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_1_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_1_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_1_to_4',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_1_to_4',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_1_to_4',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_5_to_9',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_5_to_9',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_5_to_9',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_10_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_10_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_10_to_19'
             ")
