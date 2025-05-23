@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\V1\Eclaims;
 use App\Classes\PhilHealthEClaimsEncryptor;
 use App\Http\Controllers\Controller;
 use App\Models\V1\PhilHealth\PhilhealthCredential;
+use App\Models\V1\Eclaims\EclaimsEsoa;
 use App\Services\PhilHealth\SoapService;
 use Exception;
 use Illuminate\Http\Request;
@@ -200,8 +201,8 @@ class EclaimsSyncController extends Controller
         $root = [
             'rootElementName' => 'eSOA',
             '_attributes' => [
-                'pHciPan' => 'M01027454',
-                'pHciTransmittalId' => 'M0102745420250400012'
+                'pHciPan' => Str::substr($request['transmittal_number'], 0, 9),
+                'pHciTransmittalId' => $request['transmittal_number']
             ],
         ];
 
@@ -220,11 +221,46 @@ class EclaimsSyncController extends Controller
         $response = $this->handleReponse($result, $service);
         $json_encoded = json_encode($response);
         if( $json_encoded ) {
-            return response($xml->dropXmlDeclaration()->toXml(), 200)
-            ->header('Content-Type', 'application/xml');
+            $saveSoa = $this->iterateEsoa($request);
+            if($saveSoa) {
+                return response($xml->dropXmlDeclaration()->toXml(), 200)
+                        ->header('Content-Type', 'application/xml');
+            } else {
+                return response()->json(['error' => 'Failed to save eSOA'], 500);
+            }
         } else {
             return $response;
         }
+    }
+
+    private function iterateEsoa($request)
+    {
+        try {
+            foreach ($request['esoa_summary'] as $key => $item) {
+                foreach ($item as $k => $v) {
+                    if($k != 'Balance' && $k != 'PhilHealth') {
+                        $this->saveEsoa($v, $k, $request);
+                    }
+                }
+            }
+
+            $this->saveEsoa($request['esoa_prof']['ProfessionalFees'][0]['ProfessionalFee']['SummaryOfFee'], 'ProfessionalFee', $request);
+            return response()->json(['data' => $data, 'status' => 'Successfully saved'], 201);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    private function saveEsoa($value, $category, $request)
+    {
+        $data = EclaimsEsoa::updateOrCreate(
+            [
+                'eclaims_upload_id' => $request['eclaims_upload_id'],
+                'category' => $category,
+            ],
+            $value
+        );
+        return response()->json(['data' => $data, 'status' => 'Successfully saved'], 201);
     }
 
     public function ValidateCF5(Request $request, SoapService $service)

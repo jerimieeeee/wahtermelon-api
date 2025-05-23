@@ -89,9 +89,9 @@ class EclaimsUploadDocumentController extends Controller
 
             $origSaveFileName = storage_path('philhealth/uploads/').$request->pHospitalTransmittalNo.'-'.$orig_name;
 
-            $contentType = $request->doc_type_code == 'ESA' ? 'text/xml' : 'application/pdf';
-            Storage::disk('spaces')->put($orig_fileName, file_get_contents($file->getRealPath()), ['visibility' => 'public', 'ContentType' => $contentType]);
-            // Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
+            // $contentType = $request->doc_type_code == 'ESA' ? 'text/xml' : 'application/pdf';
+            // Storage::disk('spaces')->put($orig_fileName, file_get_contents($file->getRealPath()), ['visibility' => 'public', 'ContentType' => $contentType]);
+            Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
 
             $uxFileToEncrypt = $file;
             $uxSaveFileName = storage_path('philhealth/uploads/').$request->pHospitalTransmittalNo.'-'.$name;

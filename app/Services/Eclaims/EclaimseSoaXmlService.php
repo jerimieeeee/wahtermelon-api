@@ -17,8 +17,8 @@ class EclaimseSoaXmlService
         $root = [
             'rootElementName' => 'eSOA',
             '_attributes' => [
-                'pHciPan' => 'M01027454',
-                'pHciTransmittalId' => 'M0102745420250400012'
+                'pHciPan' => Str::substr($request['transmittal_number'], 0, 9),
+                'pHciTransmittalId' => $request['transmittal_number']
             ],
         ];
 
