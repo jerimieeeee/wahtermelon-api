@@ -73,14 +73,22 @@ class ChildCareReportNameListService
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) > 1");
                     });
                     $q->whereRaw("
-                              (
-                                SELECT COUNT(*)
-                                FROM patient_vaccines pv
-                                WHERE pv.patient_id = patient_vaccines.patient_id
-                                AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
-                            ) = 2
+                                (
+                                SELECT
+                                    COUNT(*)
+                                FROM
+                                    patient_vaccines pv
+                                WHERE
+                                    pv.patient_id = patient_vaccines.patient_id
+                                    AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                    AND (
+                                        pv.vaccine_date < patient_vaccines.vaccine_date
+                                        OR (
+                                            pv.vaccine_date = patient_vaccines.vaccine_date
+                                            AND pv.id <= patient_vaccines.id
+                                        )
+                                    )
+                                ) = 2
                     ")
                     ->when($request->gender == 'male', function ($q) use ($request) {
                         $q->where('patients.gender', 'M')
@@ -104,13 +112,21 @@ class ChildCareReportNameListService
                     ->where('patient_vaccines.vaccine_id', $request->indicator)
                     ->where('patient_vaccines.status_id', 1)
                     ->whereRaw("
-                              (
-                                SELECT COUNT(*)
-                                FROM patient_vaccines pv
-                                WHERE pv.patient_id = patient_vaccines.patient_id
-                                AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                            (
+                                SELECT
+                                    COUNT(*)
+                                FROM
+                                    patient_vaccines pv
+                                WHERE
+                                    pv.patient_id = patient_vaccines.patient_id
+                                    AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                    AND (
+                                        pv.vaccine_date < patient_vaccines.vaccine_date
+                                        OR (
+                                            pv.vaccine_date = patient_vaccines.vaccine_date
+                                            AND pv.id <= patient_vaccines.id
+                                        )
+                                    )
                             ) = ?
                 ", [$request->sequence]);
             })
@@ -119,13 +135,21 @@ class ChildCareReportNameListService
                     ->where('patient_vaccines.vaccine_id', $request->indicator)
                     ->where('patient_vaccines.status_id', 1)
                     ->whereRaw("
-                              (
-                                SELECT COUNT(*)
-                                FROM patient_vaccines pv
-                                WHERE pv.patient_id = patient_vaccines.patient_id
-                                AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                            (
+                                SELECT
+                                    COUNT(*)
+                                FROM
+                                    patient_vaccines pv
+                                WHERE
+                                    pv.patient_id = patient_vaccines.patient_id
+                                    AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                    AND (
+                                        pv.vaccine_date < patient_vaccines.vaccine_date
+                                        OR (
+                                            pv.vaccine_date = patient_vaccines.vaccine_date
+                                            AND pv.id <= patient_vaccines.id
+                                        )
+                                    )
                             ) = ?
                 ", [$request->sequence]);
             })
@@ -134,13 +158,21 @@ class ChildCareReportNameListService
                     ->where('patient_vaccines.vaccine_id', $request->indicator)
                     ->where('patient_vaccines.status_id', 1)
                     ->whereRaw("
-                              (
-                                SELECT COUNT(*)
-                                FROM patient_vaccines pv
-                                WHERE pv.patient_id = patient_vaccines.patient_id
-                                AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                            (
+                                SELECT
+                                    COUNT(*)
+                                FROM
+                                    patient_vaccines pv
+                                WHERE
+                                    pv.patient_id = patient_vaccines.patient_id
+                                    AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                    AND (
+                                        pv.vaccine_date < patient_vaccines.vaccine_date
+                                        OR (
+                                            pv.vaccine_date = patient_vaccines.vaccine_date
+                                            AND pv.id <= patient_vaccines.id
+                                        )
+                                    )
                             ) = ?
                 ", [$request->sequence]);
             })

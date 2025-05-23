@@ -423,7 +423,17 @@ class AdolescentReportService
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS 'female_15_to_19_prenatal'
+                        ) AS 'female_15_to_19_prenatal',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND prenatal_date IS NOT NULL
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 15 AND 19
+                                AND consult_mc_prenatals.prenatal_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_prenatal'
                 ",
                 [
                 //male_10_to_14_registered
@@ -533,6 +543,7 @@ class AdolescentReportService
             ->leftJoin('patient_vaccines', 'patients.id', '=', 'patient_vaccines.patient_id')
             ->leftJoin('consult_notes_management', 'patients.id', '=', 'consult_notes_management.patient_id')
             ->leftJoin('consult_mc_prenatals', 'patients.id', '=', 'consult_mc_prenatals.patient_id')
+            ->leftJoin('patient_fp_methods', 'patients.id', '=', 'patient_fp_methods.patient_id')
             ->leftJoin('consults', function($join) {
                 $join->on('patients.id', '=', 'consults.patient_id')
                     ->whereColumn('consults.consult_date', '>=', 'consult_asrh_rapids.assessment_date');
