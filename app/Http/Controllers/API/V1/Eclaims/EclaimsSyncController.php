@@ -89,15 +89,15 @@ class EclaimsSyncController extends Controller
         try {
             $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
 
-            /* $response = Http::withHeaders([
+            $response = Http::withHeaders([
                 'accreditationNo' => $data->accreditation_number,
                 'softwareCertificateId' => $data->software_certification_id
-            ])->get(config('app.eclaims_url').'/getToken'); */
+            ])->get(config('app.eclaims_url').'/getToken');
 
-            $response = Http::withHeaders([
+            /* $response = Http::withHeaders([
                 'accreditationNo' => 'M01027454',
                 'softwareCertificateId' => 'ECLAIMS-3.0-Z04073-DUMMY'
-            ])->get(config('app.eclaims_url').'/getToken');
+            ])->get(config('app.eclaims_url').'/getToken'); */
 
             if ($response->successful()) {
                 $token = $response->json();
@@ -487,8 +487,15 @@ class EclaimsSyncController extends Controller
 
     public function isClaimEligible(Request $request, SoapService $service)
     {
+        $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
+        $data = PhilhealthCredential::where('program_code', $programCode)->first();
+
+        if($data == null) {
+            return response()->json(['message' => 'PhilHealth Credential not found for the specified program code'], 404);
+        }
+
         $params = [
-            'hospitalCode' => 'Z04073',
+            'hospitalCode' => $data->pmcc_number,
             'isForOPDHemodialysisClaim' => 'N',
             'memberPIN' => $request->member_pin,
             'memberBasicInformation' => [
