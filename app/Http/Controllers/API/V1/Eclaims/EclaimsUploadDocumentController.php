@@ -91,20 +91,21 @@ class EclaimsUploadDocumentController extends Controller
 
             // $contentType = $request->doc_type_code == 'ESA' ? 'text/xml' : 'application/pdf';
             // Storage::disk('spaces')->put($orig_fileName, file_get_contents($file->getRealPath()), ['visibility' => 'public', 'ContentType' => $contentType]);
-            Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
 
             $uxFileToEncrypt = $file;
+            $uxMimeType = $file->getMimeType();
             $uxSaveFileName = storage_path('philhealth/uploads/').$request->pHospitalTransmittalNo.'-'.$name;
 
+            $encryptor->encryptImageFile($uxFileToEncrypt, $uxMimeType, $uxSaveFileName);
+            Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
+
             // if($request->doc_type_code !== 'ESA') {
-                $uxMimeType = $file->getMimeType();
-                $encryptor->encryptImageFile($uxFileToEncrypt, $uxMimeType, $uxSaveFileName);
             // } else {
                 // $file->move(storage_path('philhealth/uploads'), $request->pHospitalTransmittalNo.'-'.$name);
                 // file_put_contents($uxSaveFileName, file_get_contents($file->getRealPath()));
             // }
 
-            Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => $contentType]);
+            // Storage::disk('spaces')->put($fileName, file_get_contents($uxSaveFileName), ['visibility' => 'public', 'ContentType' => $contentType]);
             $url = Storage::disk('spaces')->url($fileName);
 
             if ($request->doc_type_code === 'OTH') {
