@@ -22,6 +22,7 @@ class LibPhilhealthProgramSeeder extends Seeder
             ['code' => 'ab', 'desc' => 'Animal Bite'],
             ['code' => 'ml', 'desc' => 'Malaria'],
             ['code' => 'cv', 'desc' => 'CIU'],
+            ['code' => 'dn', 'desc' => 'Dental'],
         ], ['code']);
     }
 }
