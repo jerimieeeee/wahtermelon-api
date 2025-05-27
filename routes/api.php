@@ -231,6 +231,8 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::get('item-supplies', 'index');
                 Route::post('item-supplies', 'store');
+                // Route::destroy('item-supplies', 'store');
+                Route::delete('item-supplies/{itemSupplies}', 'destroy');
             });
     });
 
