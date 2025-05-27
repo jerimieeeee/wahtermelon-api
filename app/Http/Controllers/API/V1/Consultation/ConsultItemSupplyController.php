@@ -79,8 +79,10 @@ class ConsultItemSupplyController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(ConsultItemSupply $itemSupplies)
     {
-        //
+        $itemSupplies->deleteOrFail();
+
+        return response()->json(['status' => 'Successfully deleted!'], 200);
     }
 }
