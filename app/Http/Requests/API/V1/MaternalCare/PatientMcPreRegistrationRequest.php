@@ -59,7 +59,7 @@ class PatientMcPreRegistrationRequest extends FormRequest
             //'user_id' => 'required|exists:users,id',
             'pre_registration_date' => 'date|date_format:Y-m-d|before:tomorrow|required',
             'lmp_date' => 'date|date_format:Y-m-d|before:tomorrow|required',
-            'initial_gravidity' => 'required|numeric',
+            'initial_gravidity' => 'required|numeric|min:1',
             'initial_parity' => 'required|numeric',
             'initial_full_term' => 'required|numeric',
             'initial_preterm' => 'required|numeric',

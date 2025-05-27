@@ -26,7 +26,7 @@ class DentalConsolidatedOHSNamelistService
                     ")
             ->join('patients', 'consults.patient_id', '=', 'patients.id')
             ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
-            ->leftJoin('dental_medical_socials', 'dental_oral_health_conditions.patient_id', '=', 'dental_medical_socials.patient_id')
+            ->leftJoin('dental_medical_socials', 'consults.patient_id', '=', 'dental_medical_socials.patient_id')
             ->join('users', 'consults.user_id', '=', 'users.id')
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'consults.facility_code', 'consults.patient_id');
@@ -722,7 +722,7 @@ class DentalConsolidatedOHSNamelistService
                 ->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 19")
                 ->whereRaw("(is_pregnant IS NULL OR is_pregnant = 0)");
             })
-            ->when($request->indicator == 'total', function ($q) use ($request) {
+            ->when($request->indicator == 'all_age', function ($q) use ($request) {
                 $q->when($request->params == 'temp_decayed', function ($q) use ($request) {
                     $q->where('tooth_condition', 'D');
                 })
