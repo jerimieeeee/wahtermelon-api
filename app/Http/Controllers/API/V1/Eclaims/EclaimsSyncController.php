@@ -48,9 +48,12 @@ class EclaimsSyncController extends Controller
 
     public function handleReponse($result, $service, $hash = null)
     {
-        $cipherKey = "PHilheaLthDuMmyZ04073";
-        // return gettype($result);
-        // return $result;
+        $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+        if($data == null) {
+            return response()->json(['message' => 'No Cipher Key found for this facility'], 404);
+        }
+
+        $cipherKey = $data->cipher_key;
         if($result->status() == 200) {
             if($hash != null) {
                 $result = json_decode($result);
@@ -61,15 +64,14 @@ class EclaimsSyncController extends Controller
 
                 $result = new \Illuminate\Http\Client\Response(
                     new \GuzzleHttp\Psr7\Response(
-                        200, // status code
+                        200,
                         ['Content-Type' => 'application/json'],
-                        $result // updated body
+                        $result
                     )
                 );
             }
             $decryptedResponse = $service->decryptResponse($result, $cipherKey);
 
-            // return(is_string($decryptedResponse));
             if (isJson($decryptedResponse)) {
                 return json_decode($decryptedResponse);
             } else if (is_string($decryptedResponse) && str_starts_with(trim($decryptedResponse), '<')) {
@@ -93,11 +95,6 @@ class EclaimsSyncController extends Controller
                 'accreditationNo' => $data->accreditation_number,
                 'softwareCertificateId' => $data->software_certification_id
             ])->get(config('app.eclaims_url').'/getToken');
-
-            /* $response = Http::withHeaders([
-                'accreditationNo' => 'M01027454',
-                'softwareCertificateId' => 'ECLAIMS-3.0-Z04073-DUMMY'
-            ])->get(config('app.eclaims_url').'/getToken'); */
 
             if ($response->successful()) {
                 $token = $response->json();
@@ -130,7 +127,6 @@ class EclaimsSyncController extends Controller
                     'Content-Type' => 'application/json',
                 ])->post(config('app.eclaims_url').'/'.$methodName, $params);
 
-                // dd($response->json());
                 if ($response->successful()) {
                     try {
                         return $response;
@@ -159,14 +155,12 @@ class EclaimsSyncController extends Controller
         if($tokenResponse->status() == 200) {
             $decodedResponse = $tokenResponse->getData(true);
             try {
-                // return $params;
                 $response = Http::withHeaders([
                     'token' => $decodedResponse['token'],
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ])->get(config('app.eclaims_url').'/'.$methodName, $params);
 
-                // return ($response);
                 if ($response->successful()) {
                     try {
                         return $response;
@@ -211,15 +205,14 @@ class EclaimsSyncController extends Controller
         $array = json_decode($json, true);
 
         $xml = new ArrayToXml($array, $root, true, 'UTF-8');
-        //raw xml
         $xml_final = $xml->dropXmlDeclaration()->toXml();
 
-        //return encrypted xml
         $payloadData = json_decode($service->encryptData($xml_final, 'PHilheaLthDuMmyZ04073'));
 
         $result = $this->postServiceMethod('validateeSOA', $payloadData, $service);
         $response = $this->handleReponse($result, $service);
         $json_encoded = json_encode($response);
+
         if( $json_encoded ) {
             $saveSoa = $this->iterateEsoa($request);
             if($saveSoa) {
@@ -303,7 +296,7 @@ class EclaimsSyncController extends Controller
         // The transmission date serves as the official date received for the uploaded claims, which will
         // be used to measure the Turnaround Time (TAT).
         $payloadData = json_decode($request->encryptedXml);
-        // return $payloadData->hash;
+
         $result = $this->postServiceMethod('uploadeClaims', $payloadData, $service);
         return $this->handleReponse($result, $service, $payloadData->hash);
     }
@@ -332,12 +325,8 @@ class EclaimsSyncController extends Controller
             "pXML" => $payloadData
         ];
 
-        // return $payloadData->hash;
         $result = $this->postServiceMethod('addRequiredDocument', $params, $service);
         return $this->handleReponse($result, $service);
-
-        /* $result = $this->postServiceMethod('addRequiredDocument', $params, $service);
-        return $this->handleReponse($result, $service); */
     }
 
     public function eclaimsFileCheck(Request $request, SoapService $service)
@@ -419,9 +408,6 @@ class EclaimsSyncController extends Controller
             'receiptTicketNumber' => $request->receiptTicketNumber
         ];
 
-        // $jsonParams =  json_encode($params);
-        // $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
-
         $result = $this->getServiceMethod('getUploadedClaimsMap', $params, $service);
         return $this->handleReponse($result, $service);
     }
@@ -438,7 +424,6 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->getServiceMethod('getVoucherDetails', $params, $service);
-        // return $result;
         return $this->handleReponse($result, $service, '1');
     }
 
@@ -451,7 +436,6 @@ class EclaimsSyncController extends Controller
             'employername' => strtoupper($request->employername),
         ];
 
-        // return $params;
         $result = $this->postServiceMethod('searchEmployer', $params, $service);
         return $this->handleReponse($result, $service);
     }
@@ -534,14 +518,19 @@ class EclaimsSyncController extends Controller
 
     public function generatePbef(Request $request, SoapService $service)
     {
+        $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
+        $data = PhilhealthCredential::where('program_code', $programCode)->first();
+
+        if($data == null) {
+            return response()->json(['message' => 'PhilHealth Credential not found for the specified program code'], 404);
+        }
         // This method retrieves the current server version
         $params = [
-            'accreno' => 'M01027454',
+            'accreno' => $data->accreditation_number,
             'referenceno' => $request->referenceno,
         ];
 
         $result = $this->postServiceMethod('generatePBEFPDF', $params, $service);
-        // return $decryptedResponse = $service->decryptResponse($result, 'PHilheaLthDuMmyZ04073');
         return ['result' => $this->handleReponse($result, $service)];
     }
 
@@ -555,101 +544,13 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('isDoctorAccredited', $params, $service);
-        // return $decryptedResponse = $service->decryptResponse($result, 'PHilheaLthDuMmyZ04073');
         return ['result' => $this->handleReponse($result, $service)];
     }
-    /* public function GetClaimStatus(Request $request, SoapService $service)
-    {
-        try {
-            $data = PhilhealthCredential::whereProgramCode($request->program_code)->first();
-
-            $encrypted = $service->_client('GetClaimStatus', [
-                $data->username.':'.$data->software_certification_id,
-                $data->password,
-                $data->pmcc_number,
-                $request->series_lhio,
-            ]);
-
-            $decryptor = new PhilHealthEClaimsEncryptor();
-            return XML2JSON($decryptor->decryptPayloadDataToXml($encrypted, $data->cipher_key));
-
-        } catch (Exception $e) {
-            return $this->showErrorMessage($e);
-        }
-    } */
 
     private function showErrorMessage($e)
     {
         $status_code = $e->getMessage() == 'Having problem connecting to philhealth server, please try again later' ? 503 : 400;
-        // $message = $status_code == 400 ? 'Having problem connecting to philhealth server, please try again later' : $e->getMessage();
         $message = [$e->getMessage()];
         return response()->json(['message' => $message, 'status' => 'Bad Request'], $status_code);
     }
-
-    /* public function isClaimEligible(Request $request, SoapService $service)
-    {
-        try {
-            $data = PhilhealthCredential::whereProgramCode($request->program_code)->first();
-
-            $encrypted = $service->_client('isClaimEligible', [
-                $data->username.':'.$data->software_certification_id,
-                $data->password,
-                $data->pmcc_number,
-                $request->member_pin,
-                $request->member_last_name,
-                $request->member_first_name,
-                $request->member_middle_name,
-                $request->member_suffix_name,
-                $request->member_birthdate,
-                '',
-                '',
-                $request->patient_is,
-                $request->admission_date,
-                $request->discharge_date,
-                $request->patient_last_name,
-                $request->patient_first_name,
-                $request->patient_middle_name,
-                $request->patient_suffix_name,
-                $request->patient_birthdate,
-                $request->patient_gender,
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '1',
-            ]);
-
-            $decryptor = new PhilHealthEClaimsEncryptor();
-
-            return XML2JSON($decryptor->decryptPayloadDataToXml($encrypted, $data->cipher_key));
-
-        } catch (Exception $e) {
-            return $e->getMessage();
-        }
-    } */
-
-    /* public function isDoctorAccredited(Request $request, SoapService $service)
-    {
-        try {
-            $data = PhilhealthCredential::whereProgramCode($request->program_code)->first();
-
-            $encrypted = $service->_client('isDoctorAccredited', [
-                $data->username.':'.$data->software_certification_id,
-                $data->password,
-                $data->pmcc_number,
-                $request->accreditation_code,
-                $request->admission_date,
-                $request->discharge_date,
-            ]);
-
-            $decryptor = new PhilHealthEClaimsEncryptor();
-
-            return XML2JSON($decryptor->decryptPayloadDataToXml($encrypted, $data->cipher_key));
-
-        } catch (Exception $e) {
-            return $e->getMessage();
-        }
-    } */
 }
