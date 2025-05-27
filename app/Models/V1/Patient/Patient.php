@@ -280,7 +280,7 @@ class Patient extends Model
                 $join->on(DB::raw('patient_vitals.patient_id'), '=', DB::raw('consult_asrh_rapids.patient_id'));
                 $join->on(DB::raw("DATE_FORMAT(patient_vitals.vitals_date, '%Y-%m-%d')"), '=', DB::raw("DATE_FORMAT(consult_asrh_rapids.assessment_date, '%Y-%m-%d')"));
             })
-            ->orderBy('vitals_date', 'DESC');
+            ->latest('patient_vitals.created_at');
     }
 
     public function consults()

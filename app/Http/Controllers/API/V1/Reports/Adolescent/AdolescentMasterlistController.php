@@ -22,8 +22,9 @@ class AdolescentMasterlistController extends Controller
 
         // Optimize pagination handling
         return $perPage === 'all'
-            ? AdolescentMasterlisttResource::collection($report->get($request))
+            ? AdolescentMasterlisttResource::collection($report)
             : AdolescentMasterlisttResource::collection($report->paginate($perPage)->withQueryString());
+
     }
 
     /**
