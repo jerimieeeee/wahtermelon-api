@@ -94,6 +94,40 @@ class AdolescentReportService
                         ) AS 'male_15_to_19_assessed_headsss',
                         SUM(
                             CASE
+                                WHEN patients.gender = 'F'
+                                AND consult_asrh_rapids.id IS NOT NULL
+                                AND consult_asrh_rapids.assessment_date = (
+                                    SELECT
+                                        MIN(inner_assessment.assessment_date)
+                                    FROM
+                                        consult_asrh_rapids AS inner_assessment
+                                    WHERE
+                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_assessed_headsss',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consult_asrh_rapids.id IS NOT NULL
+                                AND consult_asrh_rapids.assessment_date = (
+                                    SELECT
+                                        MIN(inner_assessment.assessment_date)
+                                    FROM
+                                        consult_asrh_rapids AS inner_assessment
+                                    WHERE
+                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_assessed_headsss',
+                        SUM(
+                            CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
                                 AND consults.consult_date BETWEEN ? AND ?
@@ -883,7 +917,83 @@ class AdolescentReportService
                                 THEN patients.id
                                 ELSE NULL
                             END
-                        ) AS 'female_15_to_19_dm_hypn'
+                        ) AS 'female_15_to_19_dm_hypn',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                AND(
+                                    (
+                                      consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 4
+                                      AND consult_asrh_rapid_answers.answer = 1
+                                    ) OR
+                                    (
+                                      consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 12
+                                      AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                               )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'male_10_to_14_mental_concerns',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                AND(
+                                    (
+                                      consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 4
+                                      AND consult_asrh_rapid_answers.answer = 1
+                                    ) OR
+                                    (
+                                      consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 12
+                                      AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                               )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'male_15_to_19_mental_concerns',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND(
+                                    (
+                                      consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 4
+                                      AND consult_asrh_rapid_answers.answer = 1
+                                    ) OR
+                                    (
+                                      consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 12
+                                      AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                               )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'female_10_to_14_mental_concerns',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 4
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 12
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'female_15_to_19_mental_concerns'
                 ",
                 [
                 //male_10_to_14_registered
@@ -1102,8 +1212,21 @@ class AdolescentReportService
                 //female_15_to_19_dm_hypn
                 $request->start_date . ' 00:00:00',
                 $request->end_date . ' 23:59:59',
+                //male_10_to_14_mental_concern
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+                //male_15_to_19_mental_concern
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+                //female_10_to_14_mental_concern
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+                //female_15_to_19_mental_concern
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
             ])
             ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
+            ->leftJoin('consult_asrh_rapid_answers', 'consult_asrh_rapids.id', '=', 'consult_asrh_rapid_answers.consult_asrh_rapid_id')
             ->leftJoin('consult_asrh_comprehensives', 'patients.id', '=', 'consult_asrh_comprehensives.patient_id')
             ->leftJoin('patient_vaccines', 'patients.id', '=', 'patient_vaccines.patient_id')
             ->leftJoin('consult_notes_management', 'patients.id', '=', 'consult_notes_management.patient_id')
