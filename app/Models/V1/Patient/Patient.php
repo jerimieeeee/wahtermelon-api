@@ -14,6 +14,7 @@ use App\Models\V1\Consultation\ConsultNotesPe;
 use App\Models\V1\Household\HouseholdFolder;
 use App\Models\V1\Household\HouseholdMember;
 use App\Models\V1\Laboratory\ConsultLaboratory;
+use App\Models\V1\Libraries\LibCivilStatus;
 use App\Models\V1\Libraries\LibEducation;
 use App\Models\V1\Libraries\LibGenderIdentity;
 use App\Models\V1\Libraries\LibOccupation;
@@ -471,5 +472,10 @@ class Patient extends Model
     public function occupation()
     {
         return $this->belongsTo(LibOccupation::class, 'occupation_code', 'code');
+    }
+
+     public function civilStatus()
+    {
+        return $this->belongsTo(LibCivilStatus::class, 'civil_status_code', 'code');
     }
 }

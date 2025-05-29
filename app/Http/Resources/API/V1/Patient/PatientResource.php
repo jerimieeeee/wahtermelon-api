@@ -41,6 +41,8 @@ class PatientResource extends JsonResource
             'religion_code' => $this->when(! $this->relationLoaded('religion'), $this->religion_code),
             'religion' => $this->whenLoaded('religion'),
             'occupation_code' => $this->occupation_code,
+            /* 'occupation_code' => $this->when(! $this->relationLoaded('occupation'), $this->occupation_code),
+            'occupation' => $this->whenLoaded('occupation'), */
             'education_code' => $this->education_code,
             'civil_status_code' => $this->civil_status_code,
             'consent_flag' => $this->consent_flag,

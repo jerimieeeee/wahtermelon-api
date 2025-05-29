@@ -226,6 +226,11 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::post('feedback', 'store');
             });
+        Route::controller(\App\Http\Controllers\API\V1\Consultation\MedicalCertificateController::class)
+            ->middleware('auth:api')
+            ->group(function () {
+                Route::get('med-cert', 'index');
+            });
     });
 
     //Maternal Care APIs
