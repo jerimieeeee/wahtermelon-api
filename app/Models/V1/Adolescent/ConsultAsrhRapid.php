@@ -115,10 +115,10 @@ class ConsultAsrhRapid extends Model
                 'bp_diastolic',
                 'patient_heart_rate'
             ])
-            ->whereRaw("DATE_FORMAT(vitals_date, '%Y-%m-%d') = ?", [
-                $this->assessment_date?->format('Y-m-d')
-            ])
-            ->orderBy('vitals_date', 'desc')->latest();
+//            ->whereRaw("DATE(vitals_date) = ?", [
+//                $this->assessment_date?->format('Y-m-d')
+//            ])
+            ->orderBy('vitals_date', 'desc');
     }
 
     public function answersQuestion3()

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Spatie\QueryBuilder\QueryBuilder;
 use App\Services\ReportFilter\CategoryFilterService;
 
-class AdolescentMasterlistService
+class   AdolescentMasterlistService
 {
     protected $categoryFilterService;
 
@@ -23,7 +23,7 @@ class AdolescentMasterlistService
         return ConsultAsrhRapid::with([
             'patient.genderIdentity',
             'patient.menstrualHistory',
-            'patient.vitals',
+            'patient.vitalsAsrh',
 //            'vitalsAsrh',
             'livingArrangementType',
             'consult',

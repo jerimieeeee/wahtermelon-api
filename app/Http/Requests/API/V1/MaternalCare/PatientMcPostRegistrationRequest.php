@@ -54,7 +54,7 @@ class PatientMcPostRegistrationRequest extends FormRequest
             'delivery_date' => 'date|date_format:Y-m-d H:i:s|before:tomorrow|required',
             'delivery_location_code' => 'required|exists:lib_mc_delivery_locations,code',
             'barangay_code' => 'required|exists:barangays,psgc_10_digit_code',
-            'gravidity' => 'required|numeric',
+            'gravidity' => 'required|numeric|min:1',
             'parity' => 'required|numeric',
             'full_term' => 'required|numeric',
             'preterm' => 'required|numeric',
