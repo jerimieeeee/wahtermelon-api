@@ -62,70 +62,70 @@ class AdolescentReportService
                             CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_rapids.id IS NOT NULL
-                                AND consult_asrh_rapids.assessment_date = (
+                                AND (
                                     SELECT
-                                        MIN(inner_assessment.assessment_date)
+                                        MIN(c2.assessment_date)
                                     FROM
-                                        consult_asrh_rapids AS inner_assessment
+                                        consult_asrh_rapids c2
                                     WHERE
-                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
-                                )
+                                        c2.patient_id = consult_asrh_rapids.patient_id
+                                ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS 'male_10_to_14_assessed_headsss',
+                        ) AS male_10_to_14_assessed_headsss,
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_rapids.id IS NOT NULL
-                                AND consult_asrh_rapids.assessment_date = (
+                                AND (
                                     SELECT
-                                        MIN(inner_assessment.assessment_date)
+                                        MIN(c2.assessment_date)
                                     FROM
-                                        consult_asrh_rapids AS inner_assessment
+                                        consult_asrh_rapids c2
                                     WHERE
-                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
-                                )
+                                        c2.patient_id = consult_asrh_rapids.patient_id
+                                ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS 'male_15_to_19_assessed_headsss',
+                        ) AS male_15_to_19_assessed_headsss,
                         SUM(
                             CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_rapids.id IS NOT NULL
-                                AND consult_asrh_rapids.assessment_date = (
+                                AND (
                                     SELECT
-                                        MIN(inner_assessment.assessment_date)
+                                        MIN(c2.assessment_date)
                                     FROM
-                                        consult_asrh_rapids AS inner_assessment
+                                        consult_asrh_rapids c2
                                     WHERE
-                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
-                                )
+                                        c2.patient_id = consult_asrh_rapids.patient_id
+                                ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS 'female_10_to_14_assessed_headsss',
+                        ) AS female_15_to_19_assessed_headsss,
                         SUM(
                             CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_rapids.id IS NOT NULL
-                                AND consult_asrh_rapids.assessment_date = (
+                                AND (
                                     SELECT
-                                        MIN(inner_assessment.assessment_date)
+                                        MIN(c2.assessment_date)
                                     FROM
-                                        consult_asrh_rapids AS inner_assessment
+                                        consult_asrh_rapids c2
                                     WHERE
-                                        inner_assessment.patient_id = consult_asrh_rapids.patient_id
-                                )
+                                        c2.patient_id = consult_asrh_rapids.patient_id
+                                ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS 'female_15_to_19_assessed_headsss',
+                        ) AS female_15_to_19_assessed_headsss,
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
@@ -812,6 +812,63 @@ class AdolescentReportService
                         ) AS 'female_15_to_19_dental_carries',
                         COUNT(
                             DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 4
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 12
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'male_10_to_14_mental_concerns',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 4
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 12
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'male_15_to_19_mental_concerns',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 4
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 12
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'female_10_to_14_mental_concerns',
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND (
                                     (
@@ -831,214 +888,235 @@ class AdolescentReportService
                         ) AS 'female_15_to_19_mental_concerns'
                 ",
                 [
-                //male_10_to_14_registered
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_registered
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_registered
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_registered
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_adolescent_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_adolescent_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_adolescent_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_adolescent_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_referred_by_peer_educators
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_referred_by_peer_educators
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_referred_by_peer_educators
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_referred_by_peer_educators
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_dental_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_dental_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_dental_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_dental_visits
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_iron
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_iron
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_iron
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_iron
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_immunization
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_immunization
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_immunization
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_immunization
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_medical_consultation
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_medical_consultation
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_medical_consultation
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_medical_consultation
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_counselling
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_counselling
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_counselling
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_counselling
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_prenatal
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_prenatal
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_fp_service
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_fp_service
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_fp_service
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_fp_service
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_new_pregnant
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_new_pregnant
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_risky_behavior
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_risky_behavior
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_risky_behavior
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_risky_behavior
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_underweight
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_underweight
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_underweight
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_underweight
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_obese
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_obese
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_obese
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_obese
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_smoker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_smoker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_smoker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_smoker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_alcohol_drinker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_alcohol_drinker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_alcohol_drinker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_alcohol_drinker
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_illicit_drugs
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_illicit_drugs
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_illicit_drugs
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_illicit_drugs
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_10_to_14_dental_carries
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //male_15_to_19_dental_carries
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_10_to_14_dental_carries
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_dental_carries
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-                //female_15_to_19_mental_concern
-                $request->start_date . ' 00:00:00',
-                $request->end_date . ' 23:59:59',
-            ])
+                    //male_10_to_14_registered
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_registered
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_registered
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_registered
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_assessed_headsss
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_assessed_headsss
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_assessed_headsss
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_assessed_headsss
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_adolescent_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_adolescent_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_adolescent_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_adolescent_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_referred_by_peer_educators
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_referred_by_peer_educators
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_referred_by_peer_educators
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_referred_by_peer_educators
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_dental_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_dental_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_dental_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_dental_visits
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_iron
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_iron
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_iron
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_iron
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_immunization
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_immunization
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_immunization
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_immunization
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_medical_consultation
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_medical_consultation
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_medical_consultation
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_medical_consultation
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_counselling
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_counselling
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_counselling
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_counselling
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_prenatal
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_prenatal
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_fp_service
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_fp_service
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_fp_service
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_fp_service
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_new_pregnant
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_new_pregnant
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_risky_behavior
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_risky_behavior
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_risky_behavior
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_risky_behavior
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_underweight
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_underweight
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_underweight
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_underweight
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_obese
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_obese
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_obese
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_obese
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_smoker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_smoker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_smoker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_smoker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_alcohol_drinker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_alcohol_drinker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_alcohol_drinker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_alcohol_drinker
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_illicit_drugs
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_illicit_drugs
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_illicit_drugs
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_illicit_drugs
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_dental_carries
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_dental_carries
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_dental_carries
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_dental_carries
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_mental_concern
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_mental_concern
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_mental_concern
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_mental_concern
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                ])
             ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
             ->leftJoin('consult_asrh_rapid_answers', 'consult_asrh_rapids.id', '=', 'consult_asrh_rapid_answers.consult_asrh_rapid_id')
             ->leftJoin('consult_asrh_comprehensives', 'patients.id', '=', 'consult_asrh_comprehensives.patient_id')
