@@ -113,7 +113,7 @@ class AdolescentReportService
                                 THEN 1
                                 ELSE 0
                             END
-                        ) AS female_15_to_19_assessed_headsss,
+                        ) AS female_10_to_14_assessed_headsss,
                         SUM(
                             CASE
                                 WHEN patients.gender = 'F'
