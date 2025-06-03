@@ -15,7 +15,14 @@ class AdolescentReportController extends Controller
     {
         $report = $adolescentReportService->get_adolescent_report($request)->get();
 
-        return $report;
+        $report2 = $adolescentReportService->get_top_5_disease($request)->get();
+
+        return [
+            'data' => [
+                'main' => $report,
+                'top5' => $report2,
+                ]
+        ];
 
     }
 

@@ -1278,7 +1278,6 @@ class AdolescentReportService
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
                 ])
-            ->join('users', 'patients.user_id', '=', 'users.id')
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
@@ -1310,5 +1309,25 @@ class AdolescentReportService
                 $join->on('patients.id', '=', 'patient_services.patient_id')
                     ->whereNull('patient_services.deleted_at');
             });
+    }
+
+    public function get_top_5_disease($request)
+    {
+        return DB::table('patients')
+            ->selectRaw('
+                        consult_notes_final_dxes.icd10_code,
+                        lib_icd10s.icd10_desc,
+                        COUNT(*) AS patient_count
+                    ')
+            ->join('consults', 'patients.id', '=', 'consults.patient_id')
+            ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+            ->join('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
+            ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
+            ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
+            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date])
+            ->whereRaw('TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 19')
+            ->groupBy('consult_notes_final_dxes.icd10_code', 'lib_icd10s.icd10_desc')
+            ->orderBy('patient_count', 'DESC')
+            ->limit(5);
     }
 }
