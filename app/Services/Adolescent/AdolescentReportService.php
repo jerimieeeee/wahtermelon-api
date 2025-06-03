@@ -20,6 +20,11 @@ class AdolescentReportService
 
     public function get_adolescent_report($request)
     {
+        $latestVitals = DB::table('patient_vitals as pv1')
+            ->select('pv1.patient_id', DB::raw('MAX(pv1.vitals_date) as latest_vitals_date'))
+            ->whereBetween('pv1.vitals_date', [$request->start_date, $request->end_date])
+            ->groupBy('pv1.patient_id');
+
         return DB::table('patients')
             ->selectRaw("
                         SUM(
@@ -885,7 +890,139 @@ class AdolescentReportService
                                 THEN patients.id
                                 ELSE NULL
                             END
-                        ) AS 'female_15_to_19_mental_concerns'
+                        ) AS 'female_15_to_19_mental_concerns',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consult_asrh_comprehensives.seriously_injured = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_accident',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consult_asrh_comprehensives.seriously_injured = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
+                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_accident',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consult_asrh_comprehensives.seriously_injured = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_accident',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consult_asrh_comprehensives.seriously_injured = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
+                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_accident',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 1
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 3
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 10
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'male_10_to_14_abuse_victim',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 1
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 3
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 10
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'male_15_to_19_abuse_victim',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 1
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 3
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 10
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'female_10_to_14_abuse_victim',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND (
+                                    (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 1
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 3
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                    OR (
+                                        consult_asrh_rapid_answers.lib_rapid_questionnaire_id = 10
+                                        AND consult_asrh_rapid_answers.answer = 1
+                                    )
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
+                                AND consult_asrh_rapids.assessment_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS 'female_15_to_19_abuse_victim'
                 ",
                 [
                     //male_10_to_14_registered
@@ -1116,7 +1253,35 @@ class AdolescentReportService
                     //female_15_to_19_mental_concern
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
+                    //male_10_to_14_accident
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_accident
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_accident
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_accident
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_10_to_14_abuse_victim
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //male_15_to_19_abuse_victim
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_10_to_14_abuse_victim
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
+                    //female_15_to_19_abuse_victim
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59',
                 ])
+            ->join('users', 'patients.user_id', '=', 'users.id')
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
             ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
             ->leftJoin('consult_asrh_rapid_answers', 'consult_asrh_rapids.id', '=', 'consult_asrh_rapid_answers.consult_asrh_rapid_id')
             ->leftJoin('consult_asrh_comprehensives', 'patients.id', '=', 'consult_asrh_comprehensives.patient_id')
@@ -1128,28 +1293,22 @@ class AdolescentReportService
             ->leftJoin('patient_fp_methods', 'patients.id', '=', 'patient_fp_methods.patient_id')
             ->leftJoin('patient_social_histories', 'patients.id', '=', 'patient_social_histories.patient_id')
             ->leftJoin('dental_oral_health_conditions', 'patients.id', '=', 'dental_oral_health_conditions.patient_id')
-            ->leftJoin('consults', function($join) {
+            ->leftJoinSub($latestVitals, 'latest_vitals', function ($join) {
+                $join->on('patients.id', '=', 'latest_vitals.patient_id');
+            })
+            ->leftJoin('patient_vitals', function ($join) {
+                $join->on('patients.id', '=', 'patient_vitals.patient_id')
+                    ->on('patient_vitals.vitals_date', '=', 'latest_vitals.latest_vitals_date');
+            })
+            ->leftJoin('consults', function ($join) {
                 $join->on('patients.id', '=', 'consults.patient_id')
-                    ->whereRaw('DATE(consults.consult_date) >= consult_asrh_rapids.assessment_date');
+                    ->whereColumn('consults.consult_date', '=', 'consult_asrh_rapids.assessment_date');
             })
             ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
-            ->leftJoin('patient_services', function($join) {
+            ->leftJoin('patient_services', function ($join) {
                 $join->on('patients.id', '=', 'patient_services.patient_id')
                     ->whereNull('patient_services.deleted_at');
-            })
-            ->leftJoin('patient_vitals', function($join) use($request) {
-                $join->on('patients.id', '=', 'patient_vitals.patient_id')
-                    ->whereBetween('patient_vitals.vitals_date', [$request->start_date, $request->end_date])
-                    ->whereRaw('patient_vitals.vitals_date = (
-                             SELECT MAX(vitals_date) FROM patient_vitals pv2
-                             WHERE pv2.patient_id = patients.id
-                             AND pv2.vitals_date BETWEEN ? AND ?
-                         )', [$request->start_date, $request->end_date]);
-            })
-            ->join('users', 'patients.user_id', '=', 'users.id')
-            ->tap(function ($query) use ($request) {
-                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             });
     }
 }
