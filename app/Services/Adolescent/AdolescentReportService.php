@@ -299,7 +299,7 @@ class AdolescentReportService
                                         OR vaccine_id = 'MRGR7'
                                         OR vaccine_id = 'HPV'
                                     )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 10 AND 14
                                     AND patient_vaccines.vaccine_date BETWEEN ? AND ?
                                 THEN patients.id
                                 ELSE NULL
@@ -313,7 +313,7 @@ class AdolescentReportService
                                         OR vaccine_id = 'MRGR7'
                                         OR vaccine_id = 'HPV'
                                     )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 15 AND 19
                                     AND patient_vaccines.vaccine_date BETWEEN ? AND ?
                                 THEN patients.id
                                 ELSE NULL
@@ -327,7 +327,7 @@ class AdolescentReportService
                                         OR vaccine_id = 'MRGR7'
                                         OR vaccine_id = 'HPV'
                                     )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 10 AND 14
                                     AND patient_vaccines.vaccine_date BETWEEN ? AND ?
                                 THEN patients.id
                                 ELSE NULL
@@ -341,7 +341,7 @@ class AdolescentReportService
                                         OR vaccine_id = 'MRGR7'
                                         OR vaccine_id = 'HPV'
                                     )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 15 AND 19
                                     AND patient_vaccines.vaccine_date BETWEEN ? AND ?
                                 THEN patients.id
                                 ELSE NULL
@@ -570,7 +570,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
-                                AND patient_vitals.patient_bmi > 18.5
+                                AND patient_vitals.patient_bmi < 18.5
                                 AND patient_vitals.patient_bmi_class = 'Underweight'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 10 AND 14
                                 AND patient_vitals.vitals_date BETWEEN ? AND ?
@@ -581,7 +581,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
-                                AND patient_vitals.patient_bmi > 18.5
+                                AND patient_vitals.patient_bmi < 18.5
                                 AND patient_vitals.patient_bmi_class = 'Underweight'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 15 AND 19
                                 AND patient_vitals.vitals_date BETWEEN ? AND ?
@@ -592,7 +592,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'F'
-                                AND patient_vitals.patient_bmi > 18.5
+                                AND patient_vitals.patient_bmi < 18.5
                                 AND patient_vitals.patient_bmi_class = 'Underweight'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 10 AND 14
                                 AND patient_vitals.vitals_date BETWEEN ? AND ?
@@ -603,7 +603,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'F'
-                                AND patient_vitals.patient_bmi > 18.5
+                                AND patient_vitals.patient_bmi < 18.5
                                 AND patient_vitals.patient_bmi_class = 'Underweight'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 15 AND 19
                                 AND patient_vitals.vitals_date BETWEEN ? AND ?

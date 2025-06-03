@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Services\Adolescent;
+use App\Services\ReportFilter\CategoryFilterService;
+
+use Illuminate\Support\Facades\DB;
+
+class AdolescentReportNamelistService
+{
+    protected $categoryFilterService;
+
+    public function __construct(CategoryFilterService $categoryFilterService)
+    {
+        $this->categoryFilterService = $categoryFilterService;
+    }
+
+    public function get_adolescent_namelist($request)
+    {
+        $latestVitals = DB::table('patient_vitals as pv1')
+            ->select('pv1.patient_id', DB::raw('MAX(pv1.vitals_date) as latest_vitals_date'))
+            ->whereBetween('pv1.vitals_date', [$request->start_date, $request->end_date])
+            ->groupBy('pv1.patient_id');
+
+        return DB::table('patients')
+            ->selectRaw("
+                        patients.id AS patient_id,
+                        CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
+	                    patients.birthdate
+                    ")
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
+            ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
+            ->leftJoin('consult_asrh_rapid_answers', 'consult_asrh_rapids.id', '=', 'consult_asrh_rapid_answers.consult_asrh_rapid_id')
+            ->leftJoin('consult_asrh_comprehensives', 'patients.id', '=', 'consult_asrh_comprehensives.patient_id')
+            ->leftJoin('patient_vaccines', 'patients.id', '=', 'patient_vaccines.patient_id')
+            ->leftJoin('consult_notes_management', 'patients.id', '=', 'consult_notes_management.patient_id')
+            ->leftJoin('patient_mc', 'patients.id', '=', 'patient_mc.patient_id')
+            ->leftJoin('patient_mc_pre_registrations', 'patient_mc.id', '=', 'patient_mc_pre_registrations.patient_mc_id')
+            ->leftJoin('consult_mc_prenatals', 'patients.id', '=', 'consult_mc_prenatals.patient_id')
+            ->leftJoin('patient_fp_methods', 'patients.id', '=', 'patient_fp_methods.patient_id')
+            ->leftJoin('patient_social_histories', 'patients.id', '=', 'patient_social_histories.patient_id')
+            ->leftJoin('dental_oral_health_conditions', 'patients.id', '=', 'dental_oral_health_conditions.patient_id')
+            ->leftJoinSub($latestVitals, 'latest_vitals', function ($join) {
+                $join->on('patients.id', '=', 'latest_vitals.patient_id');
+            })
+            ->leftJoin('patient_vitals', function ($join) {
+                $join->on('patients.id', '=', 'patient_vitals.patient_id')
+                    ->on('patient_vitals.vitals_date', '=', 'latest_vitals.latest_vitals_date');
+            })
+            ->leftJoin('consults', function ($join) {
+                $join->on('patients.id', '=', 'consults.patient_id')
+                    ->whereColumn('consults.consult_date', '=', 'consult_asrh_rapids.assessment_date');
+            })
+            ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+            ->leftJoin('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
+            ->leftJoin('patient_services', function ($join) {
+                $join->on('patients.id', '=', 'patient_services.patient_id')
+                    ->whereNull('patient_services.deleted_at');
+            })
+            ->when($request->age == '10-14', function ($q) use ($request) {
+                $q->when($request->indicator == 'registered', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patients.created_at) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patients.created_at)'), [$request->start_date, $request->end_date]);
+                })
+                ->when($request->indicator == 'assessed_headsss', function ($q) use ($request) {
+                    $q->whereNotNull('consult_asrh_rapids.id')
+                        ->whereBetween(DB::raw(
+                            '(SELECT MIN(c2.assessment_date) FROM consult_asrh_rapids c2
+                                    WHERE c2.patient_id = c1.patient_id)'),
+                            [$request->start_date, $request->end_date]
+                        )
+                        ->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14");
+                })
+                ->when($request->indicator == 'adolescent_visits', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date]);
+                })
+                ->when($request->indicator == 'referred_by_peer_educators', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(consult_asrh_rapids.referral_date)'), [$request->start_date, $request->end_date])
+                        ->where('consult_asrh_rapids.client_type', 'referred')
+                        ->where('consult_asrh_rapids.lib_asrh_client_type_code', 04);
+                })
+                ->when($request->indicator == 'dental_visits', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
+                        ->where('consults.pt_group', 'dn');
+                })
+                ->when($request->indicator == 'iron', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_services.service_date)'), [$request->start_date, $request->end_date])
+                        ->where('patient_services.lib_service_id', 'IRON');
+                })
+                ->when($request->indicator == 'immunization', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_vaccines.vaccine_date)'), [$request->start_date, $request->end_date])
+                        ->whereIn('patient_vaccines.vaccine_id', ['TDGR7', 'MRGR7', 'HPV']);
+                })
+                ->when($request->indicator == 'medical_consultation', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
+                        ->whereIn('consults.pt_group', ['cn', 'ncd']);
+                })
+                ->when($request->indicator == 'counselling', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
+                        ->whereIn('consult_notes_management.management_code', [2, 3]);
+                })
+                ->when($request->indicator == 'prenatal', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(consult_mc_prenatals.prenatal_date)'), [$request->start_date, $request->end_date])
+                        ->whereNotNull('consult_mc_prenatals.prenatal_date');
+                })
+                ->when($request->indicator == 'fp_service', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_fp_methods.enrollment_date)'), [$request->start_date, $request->end_date])
+                        ->whereNull('patient_fp_methods.deleted_at')
+                        ->whereIn('patient_fp_methods.client_code', ['NA', 'CC', 'CM', 'RS']);
+                })
+                ->when($request->indicator == 'new_pregnant', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_mc_pre_registrations.pre_registration_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_mc_pre_registrations.pre_registration_date)'), [$request->start_date, $request->end_date]);
+                })
+                ->when($request->indicator == 'risky_behavior', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(consult_asrh_comprehensives.assessment_date)'), [$request->start_date, $request->end_date])
+                        ->whereNull('consult_asrh_comprehensives.deleted_at')
+                        ->where('consult_asrh_comprehensives.risky_behavior', 1);
+                })
+                ->when($request->indicator == 'underweight', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_vitals.vitals_date)'), [$request->start_date, $request->end_date])
+                        ->where('patient_vitals.patient_bmi', '<', 18.5)
+                        ->where('patient_vitals.patient_bmi_class', 'Underweight');
+                })
+                ->when($request->indicator == 'obese', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_vitals.vitals_date)'), [$request->start_date, $request->end_date])
+                        ->where('patient_vitals.patient_bmi', '>=', 18.5)
+                        ->where('patient_vitals.patient_bmi_class', 'Underweight');
+                })
+                ->when($request->indicator == 'smoker', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
+                        ->where('patient_social_histories.smoking', 'Y');
+                })
+                ->when($request->indicator == 'alcohol_drinker', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
+                        ->where('patient_social_histories.alcohol', 'Y');
+                })
+                ->when($request->indicator == 'illicit_drugs', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
+                        ->where('patient_social_histories.illicit_drugs', 'Y');
+                })
+                ->when($request->indicator == 'illicit_drugs', function ($q) use ($request) {
+                    $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 10 AND 14")
+                        ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
+                        ->where('patient_social_histories.illicit_drugs', 'Y');
+                })
+            })
+            ->whereIn('patients.gender', explode(',', $request->gender))
+            ->groupBy('patients.id');;
+    }
+}
