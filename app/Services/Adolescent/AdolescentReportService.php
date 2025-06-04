@@ -27,44 +27,44 @@ class AdolescentReportService
 
         return DB::table('patients')
             ->selectRaw("
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patients.created_at) BETWEEN 10 AND 14
                                 AND patients.created_at BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_10_to_14_registered',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patients.created_at) BETWEEN 15 AND 19
                                 AND patients.created_at BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_15_to_19_registered',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patients.created_at) BETWEEN 10 AND 14
                                 AND patients.created_at BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_10_to_14_registered',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, patients.created_at) BETWEEN 15 AND 19
                                 AND patients.created_at BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_15_to_19_registered',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_rapids.id IS NOT NULL
                                 AND (
@@ -76,12 +76,12 @@ class AdolescentReportService
                                         c2.patient_id = consult_asrh_rapids.patient_id
                                 ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS male_10_to_14_assessed_headsss,
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_rapids.id IS NOT NULL
                                 AND (
@@ -93,12 +93,12 @@ class AdolescentReportService
                                         c2.patient_id = consult_asrh_rapids.patient_id
                                 ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS male_15_to_19_assessed_headsss,
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_rapids.id IS NOT NULL
                                 AND (
@@ -110,12 +110,12 @@ class AdolescentReportService
                                         c2.patient_id = consult_asrh_rapids.patient_id
                                 ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS female_10_to_14_assessed_headsss,
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_rapids.id IS NOT NULL
                                 AND (
@@ -127,8 +127,8 @@ class AdolescentReportService
                                         c2.patient_id = consult_asrh_rapids.patient_id
                                 ) BETWEEN ? AND ?
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS female_15_to_19_assessed_headsss,
                         SUM(
@@ -1299,10 +1299,7 @@ class AdolescentReportService
                 $join->on('patients.id', '=', 'patient_vitals.patient_id')
                     ->on('patient_vitals.vitals_date', '=', 'latest_vitals.latest_vitals_date');
             })
-            ->leftJoin('consults', function ($join) {
-                $join->on('patients.id', '=', 'consults.patient_id')
-                    ->whereColumn('consults.consult_date', '=', 'consult_asrh_rapids.assessment_date');
-            })
+            ->leftJoin('consults', 'patients.id', '=', 'consults.patient_id')
             ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
             ->leftJoin('patient_services', function ($join) {

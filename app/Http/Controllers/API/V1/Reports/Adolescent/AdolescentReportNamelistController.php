@@ -20,6 +20,25 @@ class AdolescentReportNamelistController extends Controller
         if (in_array($request->indicator, [
             'registered',
             'assessed_headsss',
+            'adolescent_visits',
+            'referred_by_peer_educators',
+            'dental_visits',
+            'iron',
+            'immunization',
+            'medical_consultation',
+            'counselling',
+            'prenatal',
+            'fp_service',
+            'new_pregnant',
+            'risky_behavior',
+            'underweight',
+            'obese',
+            'smoker',
+            'alcohol_drinker',
+            'illicit_drugs',
+            'denta_carries',
+            'accident',
+            'abuse_victim',
         ])) {
             // If the condition is true, fetch the data
             $query = $service->get_adolescent_namelist($request);
