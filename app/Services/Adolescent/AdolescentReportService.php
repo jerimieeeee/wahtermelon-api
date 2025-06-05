@@ -20,10 +20,10 @@ class AdolescentReportService
 
     public function get_adolescent_report($request)
     {
-        $latestVitals = DB::table('patient_vitals as pv1')
-            ->select('pv1.patient_id', DB::raw('MAX(pv1.vitals_date) as latest_vitals_date'))
-            ->whereBetween('pv1.vitals_date', [$request->start_date, $request->end_date])
-            ->groupBy('pv1.patient_id');
+//        $latestVitalsSub = DB::table('patient_vitals as pv1')
+//            ->select('pv1.id as vitals_id', 'pv1.patient_id', DB::raw('MAX(pv1.vitals_date) as latest_vitals_date'))
+//            ->whereBetween('pv1.vitals_date', [$request->start_date, $request->end_date])
+//            ->groupBy('pv1.patient_id', 'pv1.id');
 
         return DB::table('patients')
             ->selectRaw("
@@ -350,7 +350,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
-                                AND consults.pt_group IN('cn', 'ncd')
+                                AND consults.pt_group = 'cn'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
                                 AND consults.consult_date BETWEEN ? AND ?
                                 THEN 1
@@ -360,7 +360,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
-                                AND consults.pt_group IN('cn', 'ncd')
+                                AND consults.pt_group = 'cn'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
                                 AND consults.consult_date BETWEEN ? AND ?
                                 THEN 1
@@ -370,7 +370,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'F'
-                                AND consults.pt_group IN('cn', 'ncd')
+                                AND consults.pt_group = 'cn'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
                                 AND consults.consult_date BETWEEN ? AND ?
                                 THEN 1
@@ -380,7 +380,7 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'F'
-                                AND consults.pt_group IN('cn', 'ncd')
+                                AND consults.pt_group = 'cn'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
                                 AND consults.consult_date BETWEEN ? AND ?
                                 THEN 1
@@ -1285,22 +1285,32 @@ class AdolescentReportService
             ->leftJoin('consult_asrh_rapid_answers', 'consult_asrh_rapids.id', '=', 'consult_asrh_rapid_answers.consult_asrh_rapid_id')
             ->leftJoin('consult_asrh_comprehensives', 'patients.id', '=', 'consult_asrh_comprehensives.patient_id')
             ->leftJoin('patient_vaccines', 'patients.id', '=', 'patient_vaccines.patient_id')
-            ->leftJoin('consult_notes_management', 'patients.id', '=', 'consult_notes_management.patient_id')
             ->leftJoin('patient_mc', 'patients.id', '=', 'patient_mc.patient_id')
             ->leftJoin('patient_mc_pre_registrations', 'patient_mc.id', '=', 'patient_mc_pre_registrations.patient_mc_id')
             ->leftJoin('consult_mc_prenatals', 'patients.id', '=', 'consult_mc_prenatals.patient_id')
             ->leftJoin('patient_fp_methods', 'patients.id', '=', 'patient_fp_methods.patient_id')
             ->leftJoin('patient_social_histories', 'patients.id', '=', 'patient_social_histories.patient_id')
-            ->leftJoin('dental_oral_health_conditions', 'patients.id', '=', 'dental_oral_health_conditions.patient_id')
-            ->leftJoinSub($latestVitals, 'latest_vitals', function ($join) {
-                $join->on('patients.id', '=', 'latest_vitals.patient_id');
-            })
+            ->leftJoin(DB::raw("(
+                        SELECT
+                            pv1.id AS vitals_id,
+                            pv1.patient_id,
+                            MAX(pv1.vitals_date) AS latest_vitals_date
+                        FROM
+                            patient_vitals AS pv1
+                        WHERE
+                            pv1.vitals_date BETWEEN '2024-01-01' AND '2024-01-31'
+                        GROUP BY
+                            pv1.patient_id,
+                            pv1.id
+                    ) AS latest_vitals"), 'patients.id', '=', 'latest_vitals.patient_id')
             ->leftJoin('patient_vitals', function ($join) {
                 $join->on('patients.id', '=', 'patient_vitals.patient_id')
                     ->on('patient_vitals.vitals_date', '=', 'latest_vitals.latest_vitals_date');
             })
             ->leftJoin('consults', 'patients.id', '=', 'consults.patient_id')
             ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+            ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
+            ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
             ->leftJoin('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
             ->leftJoin('patient_services', function ($join) {
                 $join->on('patients.id', '=', 'patient_services.patient_id')

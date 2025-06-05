@@ -36,7 +36,7 @@ class AdolescentReportNamelistController extends Controller
             'smoker',
             'alcohol_drinker',
             'illicit_drugs',
-            'denta_carries',
+            'dental_carries',
             'accident',
             'abuse_victim',
         ])) {
