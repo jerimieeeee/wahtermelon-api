@@ -20,11 +20,6 @@ class AdolescentReportService
 
     public function get_adolescent_report($request)
     {
-//        $latestVitalsSub = DB::table('patient_vitals as pv1')
-//            ->select('pv1.id as vitals_id', 'pv1.patient_id', DB::raw('MAX(pv1.vitals_date) as latest_vitals_date'))
-//            ->whereBetween('pv1.vitals_date', [$request->start_date, $request->end_date])
-//            ->groupBy('pv1.patient_id', 'pv1.id');
-
         return DB::table('patients')
             ->selectRaw("
                         COUNT(
@@ -134,42 +129,6 @@ class AdolescentReportService
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_10_to_14_adolescent_visits',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_15_to_19_adolescent_visits',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_10_to_14_adolescent_visits',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_15_to_19_adolescent_visits',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
                                 AND client_type = 'referred'
                                 AND lib_asrh_client_type_code = '04'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 10 AND 14
@@ -211,46 +170,6 @@ class AdolescentReportService
                                 ELSE 0
                             END
                         ) AS 'female_15_to_19_referred_by_peer_educators',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND consults.pt_group = 'dn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_10_to_14_dental_visits',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND consults.pt_group = 'dn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_15_to_19_dental_visits',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND consults.pt_group = 'dn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_10_to_14_dental_visits',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND consults.pt_group = 'dn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_15_to_19_dental_visits',
                         SUM(
                             CASE
                                 WHEN patients.gender = 'M'
@@ -347,166 +266,6 @@ class AdolescentReportService
                                 ELSE NULL
                             END
                         ) AS female_15_to_19_immunization,
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND consults.pt_group = 'cn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_10_to_14_medical_consultation',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND consults.pt_group = 'cn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_15_to_19_medical_consultation',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND consults.pt_group = 'cn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_10_to_14_medical_consultation',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND consults.pt_group = 'cn'
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_15_to_19_medical_consultation',
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'M'
-                                    AND consults.pt_group = 'cn'
-                                    AND (
-                                        management_code = '2'
-                                        OR management_code = '3'
-                                    )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                    AND consults.consult_date BETWEEN ? AND ?
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS male_10_to_14_counselling,
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'M'
-                                    AND consults.pt_group = 'cn'
-                                    AND (
-                                        management_code = '2'
-                                        OR management_code = '3'
-                                    )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                    AND consults.consult_date BETWEEN ? AND ?
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS male_15_to_19_counselling,
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'F'
-                                    AND consults.pt_group = 'cn'
-                                    AND (
-                                        management_code = '2'
-                                        OR management_code = '3'
-                                    )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                    AND consults.consult_date BETWEEN ? AND ?
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS female_10_to_14_counselling,
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'F'
-                                AND consults.pt_group = 'cn'
-                                AND (
-                                    management_code = '2'
-                                    OR management_code = '3'
-                                )
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS female_15_to_19_counselling,
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND prenatal_date IS NOT NULL
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 10 AND 14
-                                AND consult_mc_prenatals.prenatal_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_10_to_14_prenatal',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND prenatal_date IS NOT NULL
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 15 AND 19
-                                AND consult_mc_prenatals.prenatal_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_15_to_19_prenatal',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND patient_fp_methods.deleted_at IS NULL
-                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 10 AND 14
-                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_10_to_14_fp_service',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND patient_fp_methods.deleted_at IS NULL
-                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 15 AND 19
-                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_15_to_19_fp_service',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND patient_fp_methods.deleted_at IS NULL
-                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 10 AND 14
-                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_10_to_14_fp_service',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND patient_fp_methods.deleted_at IS NULL
-                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 15 AND 19
-                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_15_to_19_fp_service',
                         COUNT(
                             DISTINCT CASE
                                WHEN TIMESTAMPDIFF(YEAR, patients.birthdate, patient_mc_pre_registrations.pre_registration_date) BETWEEN 10 AND 14
@@ -775,46 +534,6 @@ class AdolescentReportService
                                 ELSE 0
                             END
                         ) AS 'female_15_to_19_illicit_drugs',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND dental_oral_health_conditions.dental_caries_flag = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_10_to_14_dental_carries',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND dental_oral_health_conditions.dental_caries_flag = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_15_to_19_dental_carries',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND dental_oral_health_conditions.dental_caries_flag = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_10_to_14_dental_carries',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND dental_oral_health_conditions.dental_caries_flag = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                AND consults.consult_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_15_to_19_dental_carries',
                         COUNT(
                             DISTINCT CASE
                                 WHEN patients.gender = 'M'
@@ -1049,18 +768,6 @@ class AdolescentReportService
                     //female_15_to_19_assessed_headsss
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
-                    //male_10_to_14_adolescent_visits
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_15_to_19_adolescent_visits
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_adolescent_visits
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_adolescent_visits
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
                     //male_10_to_14_referred_by_peer_educators
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
@@ -1071,18 +778,6 @@ class AdolescentReportService
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
                     //female_15_to_19_referred_by_peer_educators
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_10_to_14_dental_visits
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_15_to_19_dental_visits
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_dental_visits
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_dental_visits
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
                     //male_10_to_14_iron
@@ -1107,48 +802,6 @@ class AdolescentReportService
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
                     //female_15_to_19_immunization
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_10_to_14_medical_consultation
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_15_to_19_medical_consultation
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_medical_consultation
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_medical_consultation
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_10_to_14_counselling
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_15_to_19_counselling
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_counselling
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_counselling
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_prenatal
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_prenatal
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_10_to_14_fp_service
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_15_to_19_fp_service
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_fp_service
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_fp_service
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
                     //female_10_to_14_new_pregnant
@@ -1229,18 +882,6 @@ class AdolescentReportService
                     //female_15_to_19_illicit_drugs
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
-                    //male_10_to_14_dental_carries
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_15_to_19_dental_carries
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_dental_carries
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_dental_carries
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
                     //male_10_to_14_mental_concern
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
@@ -1287,8 +928,6 @@ class AdolescentReportService
             ->leftJoin('patient_vaccines', 'patients.id', '=', 'patient_vaccines.patient_id')
             ->leftJoin('patient_mc', 'patients.id', '=', 'patient_mc.patient_id')
             ->leftJoin('patient_mc_pre_registrations', 'patient_mc.id', '=', 'patient_mc_pre_registrations.patient_mc_id')
-            ->leftJoin('consult_mc_prenatals', 'patients.id', '=', 'consult_mc_prenatals.patient_id')
-            ->leftJoin('patient_fp_methods', 'patients.id', '=', 'patient_fp_methods.patient_id')
             ->leftJoin('patient_social_histories', 'patients.id', '=', 'patient_social_histories.patient_id')
             ->leftJoin(DB::raw("(
                         SELECT
@@ -1298,25 +937,368 @@ class AdolescentReportService
                         FROM
                             patient_vitals AS pv1
                         WHERE
-                            pv1.vitals_date BETWEEN '2024-01-01' AND '2024-01-31'
-                        GROUP BY
-                            pv1.patient_id,
-                            pv1.id
+                            pv1.vitals_date BETWEEN '2025-03-01' AND '2025-03-31'
                     ) AS latest_vitals"), 'patients.id', '=', 'latest_vitals.patient_id')
             ->leftJoin('patient_vitals', function ($join) {
                 $join->on('patients.id', '=', 'patient_vitals.patient_id')
                     ->on('patient_vitals.vitals_date', '=', 'latest_vitals.latest_vitals_date');
             })
-            ->leftJoin('consults', 'patients.id', '=', 'consults.patient_id')
-            ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
-            ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
-            ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
-            ->leftJoin('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
+//            ->leftJoin('consults', 'patients.id', '=', 'consults.patient_id')
+//            ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+//            ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
+//            ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
+//            ->leftJoin('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
             ->leftJoin('patient_services', function ($join) {
                 $join->on('patients.id', '=', 'patient_services.patient_id')
                     ->whereNull('patient_services.deleted_at');
             });
     }
+
+    public function get_adolescent_visits($request)
+    {
+        return DB::table('patients')
+            ->selectRaw("
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_adolescent_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'dn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_dental_visits',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consults.pt_group = 'cn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_medical_consultation',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consults.pt_group = 'cn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_medical_consultation',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'cn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_medical_consultation',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'cn'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_medical_consultation',
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                    AND consults.pt_group = 'cn'
+                                    AND (
+                                        management_code = '2'
+                                        OR management_code = '3'
+                                    )
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                    AND consults.consult_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS male_10_to_14_counselling,
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                    AND consults.pt_group = 'cn'
+                                    AND (
+                                        management_code = '2'
+                                        OR management_code = '3'
+                                    )
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                    AND consults.consult_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS male_15_to_19_counselling,
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                    AND consults.pt_group = 'cn'
+                                    AND (
+                                        management_code = '2'
+                                        OR management_code = '3'
+                                    )
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                    AND consults.consult_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS female_10_to_14_counselling,
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'cn'
+                                AND (
+                                    management_code = '2'
+                                    OR management_code = '3'
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                AND consults.consult_date BETWEEN ? AND ?
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS female_15_to_19_counselling
+                    ", [
+                        //male_10_to_14_adolescent_visits
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_15_to_19_adolescent_visits
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_10_to_14_abuse_victim
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_15_to_19_adolescent_visits
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_10_to_14_dental_visits
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_15_to_19_dental_visits
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_10_to_14_dental_visits
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_15_to_19_dental_visits
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_10_to_14_medical_consultation
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_15_to_19_medical_consultation
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_10_to_14_medical_consultation
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_15_to_19_medical_consultation
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_10_to_14_counselling
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_15_to_19_counselling
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_10_to_14_counselling
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_15_to_19_counselling
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                    ])
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
+            ->join('consults', 'patients.id', '=', 'consults.patient_id')
+            ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+//            ->leftJoin('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
+            ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id');
+    }
+
+    public function get_fp_service($request)
+    {
+        return DB::table('patients')
+            ->selectRaw("
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND patient_fp_methods.deleted_at IS NULL
+                                AND (patient_fp_methods.dropout_date IS NULL OR patient_fp_methods.enrollment_date != patient_fp_methods.dropout_date)
+                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 10 AND 14
+                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_fp_service',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND patient_fp_methods.deleted_at IS NULL
+                                AND (patient_fp_methods.dropout_date IS NULL OR patient_fp_methods.enrollment_date != patient_fp_methods.dropout_date)
+                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 15 AND 19
+                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_fp_service',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND patient_fp_methods.deleted_at IS NULL
+                                AND (patient_fp_methods.dropout_date IS NULL OR patient_fp_methods.enrollment_date != patient_fp_methods.dropout_date)
+                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 10 AND 14
+                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_fp_service',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND patient_fp_methods.deleted_at IS NULL
+                                AND (patient_fp_methods.dropout_date IS NULL OR patient_fp_methods.enrollment_date != patient_fp_methods.dropout_date)
+                                AND patient_fp_methods.client_code IN('NA', 'CC', 'CM', 'RS')
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 15 AND 19
+                                AND patient_fp_methods.enrollment_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_fp_service'
+                    ", [
+                //male_10_to_14_fp_service
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+                //male_15_to_19_fp_service
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+                //female_10_to_14_fp_service
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+                //female_15_to_19_fp_service
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+            ])
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
+            ->join('patient_fp_methods', 'patients.id', '=', 'patient_fp_methods.patient_id');
+    }
+
+    public function get_prenatal($request)
+    {
+        return DB::table('patients')
+            ->selectRaw("
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND prenatal_date IS NOT NULL
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 10 AND 14
+                                AND consult_mc_prenatals.prenatal_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_prenatal',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND prenatal_date IS NOT NULL
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 15 AND 19
+                                AND consult_mc_prenatals.prenatal_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_prenatal'
+                    ", [
+                //female_10_to_14_prenatal
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+                //female_15_to_19_prenatal
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59',
+            ])
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
+            ->join('consult_mc_prenatals', 'patients.id', '=', 'consult_mc_prenatals.patient_id');
+    }
+
 
     public function get_top_5_disease($request)
     {
@@ -1326,14 +1308,16 @@ class AdolescentReportService
                         lib_icd10s.icd10_desc,
                         COUNT(*) AS patient_count
                     ')
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
             ->join('consults', 'patients.id', '=', 'consults.patient_id')
             ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->join('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
             ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
             ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
             ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date])
-            ->whereRaw('TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 19')
-            ->groupBy('consult_notes_final_dxes.icd10_code', 'lib_icd10s.icd10_desc')
+            ->groupBy('lib_icd10s.icd10_desc')
             ->orderBy('patient_count', 'DESC')
             ->limit(5);
     }

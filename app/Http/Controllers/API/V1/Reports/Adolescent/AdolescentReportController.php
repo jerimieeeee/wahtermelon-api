@@ -14,13 +14,18 @@ class AdolescentReportController extends Controller
     public function index(Request $request, AdolescentReportService $adolescentReportService)
     {
         $report = $adolescentReportService->get_adolescent_report($request)->get();
-
-        $report2 = $adolescentReportService->get_top_5_disease($request)->get();
+        $report2 = $adolescentReportService->get_adolescent_visits($request)->get();
+        $report3 = $adolescentReportService->get_fp_service($request)->get();
+        $report4 = $adolescentReportService->get_prenatal($request)->get();
+        $report5 = $adolescentReportService->get_top_5_disease($request)->get();
 
         return [
             'data' => [
                 'main' => $report,
-                'top5' => $report2,
+                'visits' => $report2,
+                'fp' => $report3,
+                'prenatal' => $report4,
+                'top5' => $report5,
                 ]
         ];
 

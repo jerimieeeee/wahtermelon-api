@@ -21,8 +21,7 @@ class AdolescentReportNamelistService
                         patients.id AS patient_id,
                         CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
 	                    patients.birthdate,
-	                    prenatal_date,
-	                    consults.pt_group
+	                    consult_mc_prenatals.prenatal_date
                     ")
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
@@ -44,10 +43,7 @@ class AdolescentReportNamelistService
                         FROM
                             patient_vitals AS pv1
                         WHERE
-                            pv1.vitals_date BETWEEN '2024-01-01' AND '2024-01-31'
-                        GROUP BY
-                            pv1.patient_id,
-                            pv1.id
+                            pv1.vitals_date BETWEEN '2025-03-01' AND '2025-03-31'
                     ) AS latest_vitals"), 'patients.id', '=', 'latest_vitals.patient_id')
             ->leftJoin('patient_vitals', function ($join) {
                 $join->on('patients.id', '=', 'patient_vitals.patient_id')
@@ -84,7 +80,7 @@ class AdolescentReportNamelistService
                         ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
                         ->groupBy('patients.id', 'consults.pt_group', 'consults.consult_date');
                 })
-                    ->when($request->indicator == 'referred_by_peer_educators', function ($q) use ($request) {
+                ->when($request->indicator == 'referred_by_peer_educators', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.referral_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(consult_asrh_rapids.referral_date)'), [$request->start_date, $request->end_date])
                         ->where('consult_asrh_rapids.client_type', 'referred')
@@ -109,7 +105,8 @@ class AdolescentReportNamelistService
                 ->when($request->indicator == 'medical_consultation', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
-                        ->where('consults.pt_group', 'cn');
+                        ->where('consults.pt_group', 'cn')
+                        ->groupBy('patients.id', 'consults.consult_date');
                 })
                 ->when($request->indicator == 'counselling', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
@@ -120,13 +117,20 @@ class AdolescentReportNamelistService
                 ->when($request->indicator == 'prenatal', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(consult_mc_prenatals.prenatal_date)'), [$request->start_date, $request->end_date])
-                        ->whereNotNull('consult_mc_prenatals.prenatal_date');
+                        ->whereNotNull('consult_mc_prenatals.prenatal_date')
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'fp_service', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(patient_fp_methods.enrollment_date)'), [$request->start_date, $request->end_date])
                         ->whereNull('patient_fp_methods.deleted_at')
-                        ->whereIn('patient_fp_methods.client_code', ['NA', 'CC', 'CM', 'RS']);
+                        ->where('consults.pt_group', 'fp')
+                        ->whereIn('patient_fp_methods.client_code', ['NA', 'CC', 'CM', 'RS'])
+                        ->where(function ($query) {
+                            $query->whereNull('patient_fp_methods.dropout_date')
+                                ->orWhereColumn('patient_fp_methods.enrollment_date', '!=', 'patient_fp_methods.dropout_date');
+                        })
+                        ->groupBy('patient_fp_methods.id');
                 })
                 ->when($request->indicator == 'new_pregnant', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_mc_pre_registrations.pre_registration_date) BETWEEN 10 AND 14")
@@ -211,7 +215,8 @@ class AdolescentReportNamelistService
             ->when($request->age == '15-19', function ($q) use ($request) {
                 $q->when($request->indicator == 'registered', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patients.created_at) BETWEEN 15 AND 19")
-                        ->whereBetween(DB::raw('DATE(patients.created_at)'), [$request->start_date, $request->end_date]);
+                        ->whereBetween(DB::raw('DATE(patients.created_at)'), [$request->start_date, $request->end_date])
+                        ->groupBy('patients.id');
                 })
                     ->when($request->indicator == 'assessed_headsss', function ($q) use ($request) {
                         $q->whereNotNull('consult_asrh_rapids.id')
@@ -253,7 +258,8 @@ class AdolescentReportNamelistService
                     ->when($request->indicator == 'medical_consultation', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
-                            ->whereIn('consults.pt_group', ['cn', 'ncd']);
+                            ->where('consults.pt_group', 'cn')
+                            ->groupBy('patients.id', 'consults.consult_date');
                     })
                     ->when($request->indicator == 'counselling', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19")
@@ -264,13 +270,19 @@ class AdolescentReportNamelistService
                     ->when($request->indicator == 'prenatal', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_mc_prenatals.prenatal_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(consult_mc_prenatals.prenatal_date)'), [$request->start_date, $request->end_date])
-                            ->whereNotNull('consult_mc_prenatals.prenatal_date');
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'fp_service', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_fp_methods.enrollment_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(patient_fp_methods.enrollment_date)'), [$request->start_date, $request->end_date])
                             ->whereNull('patient_fp_methods.deleted_at')
-                            ->whereIn('patient_fp_methods.client_code', ['NA', 'CC', 'CM', 'RS']);
+                            ->where('consults.pt_group', 'fp')
+                            ->whereIn('patient_fp_methods.client_code', ['NA', 'CC', 'CM', 'RS'])
+                            ->where(function ($query) {
+                                $query->whereNull('patient_fp_methods.dropout_date')
+                                    ->orWhereColumn('patient_fp_methods.enrollment_date', '!=', 'patient_fp_methods.dropout_date');
+                            })
+                            ->groupBy('patient_fp_methods.id');
                     })
                     ->when($request->indicator == 'new_pregnant', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_mc_pre_registrations.pre_registration_date) BETWEEN 15 AND 19")
@@ -352,5 +364,25 @@ class AdolescentReportNamelistService
                     });
             })
             ->whereIn('patients.gender', explode(',', $request->gender));
+    }
+
+    public function get_top_5_disease_namelist($request)
+    {
+        return DB::table('patients')
+            ->selectRaw("
+                        patients.id AS patient_id,
+                        CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
+	                    patients.birthdate,
+	                    consult_notes_final_dxes.icd10_code
+                    ")
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
+            ->join('consults', 'patients.id', '=', 'consults.patient_id')
+            ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+            ->join('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
+            ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
+            ->where('consult_notes_final_dxes.icd10_code', $request->icd10_code)
+            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
     }
 }
