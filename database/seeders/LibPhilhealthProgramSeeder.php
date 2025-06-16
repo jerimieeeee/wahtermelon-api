@@ -23,6 +23,7 @@ class LibPhilhealthProgramSeeder extends Seeder
             ['code' => 'ml', 'desc' => 'Malaria'],
             ['code' => 'cv', 'desc' => 'CIU'],
             ['code' => 'dn', 'desc' => 'Dental'],
+            ['code' => 'mh', 'desc' => 'Mental Health'],
         ], ['code']);
     }
 }
