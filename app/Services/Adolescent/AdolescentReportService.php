@@ -1317,6 +1317,7 @@ class AdolescentReportService
             ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
             ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
             ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date])
+            ->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 0 AND 19")
             ->groupBy('lib_icd10s.icd10_desc')
             ->orderBy('patient_count', 'DESC')
             ->limit(5);
