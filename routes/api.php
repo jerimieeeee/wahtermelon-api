@@ -1,6 +1,8 @@
 <?php
 
 use App\Events\UserUpdated;
+use App\Http\Controllers\API\V1\Consultation\ConsultController;
+use App\Http\Controllers\API\V1\Consultation\LogoUploadController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -230,6 +232,13 @@ Route::prefix('v1')->group(function () {
             ->middleware('auth:api')
             ->group(function () {
                 Route::get('med-cert', 'index');
+                Route::post('print/{id}', 'update');
+            });
+        Route::controller(\App\Http\Controllers\API\V1\Consultation\LogoUploadController::class)
+            ->middleware('auth:api')
+            ->group(function () {
+                Route::post('upload-logo', [LogoUploadController::class, 'uploadLogo']);
+                Route::get('logo', [LogoUploadController::class, 'getLogo']);
             });
     });
 

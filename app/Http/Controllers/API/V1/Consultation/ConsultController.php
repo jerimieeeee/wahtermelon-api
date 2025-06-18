@@ -270,4 +270,16 @@ class ConsultController extends Controller
     {
         //
     }
+
+    public function printCount($id){
+        $consult = Consult::findOrFail($id);
+
+        if (!$consult) {
+            return response()->json(['error' => 'Consultation not found'], 404);
+        }
+
+        $consult->increment('print_count');
+
+        return response()->json(['message' => 'Print count incremented successfully']);
+        }
 }

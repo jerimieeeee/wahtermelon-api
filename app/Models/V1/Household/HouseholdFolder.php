@@ -52,11 +52,6 @@ class HouseholdFolder extends Model
         return $this->belongsTo(Barangay::class, 'barangay_code', 'psgc_10_digit_code');
     }
 
-    public function municipality()
-    {
-        return $this->belongsTo(Municipality::class, 'municipality_code', 'psgc_10_digit_code');
-    }
-
     public function user()
     {
         return $this->belongsTo(User::class);

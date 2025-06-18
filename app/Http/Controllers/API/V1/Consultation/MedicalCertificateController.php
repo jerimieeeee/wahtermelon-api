@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\V1\Consultation;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\API\V1\Consultation\MedicalCertificateResource;
+use App\Models\V1\Consultation\Consult;
 use App\Services\Consultation\MedicalCertificateService;
 use Illuminate\Http\Request;
 
@@ -16,9 +17,9 @@ class MedicalCertificateController extends Controller
     {
          $medicalCert = $medCert->get_medical_certificate($request);
 
-      /*    return $medicalCert; */
+        //   return $medicalCert;
 
-         return MedicalCertificateResource::collection($medicalCert);
+        return MedicalCertificateResource::collection($medicalCert);
 
 
     }
@@ -28,7 +29,15 @@ class MedicalCertificateController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $consult = Consult::findOrFail($request->consult_id);
+
+        if (!$consult) {
+            return response()->json(['error' => 'Consultation not found'], 404);
+        }
+
+        $consult->increment('print_count');
+
+        return response()->json(['message' => 'Print count incremented successfully']);
     }
 
     /**
@@ -42,9 +51,13 @@ class MedicalCertificateController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
-        //
+        $consult = Consult::findOrFail($id);
+        $consult->print_count += 1;
+        $consult->save();
+
+        return response()->json(['message' => 'Print count incremented successfully']);
     }
 
     /**

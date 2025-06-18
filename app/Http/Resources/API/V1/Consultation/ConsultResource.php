@@ -49,6 +49,7 @@ class ConsultResource extends JsonResource
             'walkedin_status' => $this->walkedin_status,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'print_count' => $this->print_count,
         ];
     }
 }
