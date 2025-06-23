@@ -153,7 +153,7 @@ class SoapService
         return XML2JSON($decryptedData);
     }*/
 
-    public function decryptResponse($encryptedOutput, $ck)
+    public function decryptResponse($encryptedOutput, $ck = null)
     {
         // Check if the output is a SOAP fault
         if ($encryptedOutput instanceof SoapFault) {
