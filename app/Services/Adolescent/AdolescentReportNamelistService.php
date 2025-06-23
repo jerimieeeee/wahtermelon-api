@@ -95,7 +95,8 @@ class AdolescentReportNamelistService
                 ->when($request->indicator == 'iron', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(patient_services.service_date)'), [$request->start_date, $request->end_date])
-                        ->where('patient_services.lib_service_id', 'IRON');
+                        ->where('patient_services.lib_service_id', 'IRON')
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'immunization', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 10 AND 14")

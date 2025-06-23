@@ -1299,6 +1299,70 @@ class AdolescentReportService
             ->join('consult_mc_prenatals', 'patients.id', '=', 'consult_mc_prenatals.patient_id');
     }
 
+    public function get_iron($request)
+    {
+        return DB::table('patients')
+            ->selectRaw("
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                AND patient_services.service_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_iron',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                AND patient_services.service_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_iron',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 10 AND 14
+                                AND patient_services.service_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_iron',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND patient_services.lib_service_id = 'IRON'
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19
+                                AND patient_services.service_date BETWEEN ? AND ?
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_iron'
+                    ", [
+                        //male_10_to_14_iron
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //male_15_to_19_iron
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_10_to_14_iron
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                        //female_15_to_19_iron
+                        $request->start_date . ' 00:00:00',
+                        $request->end_date . ' 23:59:59',
+                    ])
+                    ->tap(function ($query) use ($request) {
+                        $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+                    })
+                    ->join('patient_services', 'patients.id', '=', 'patient_services.patient_id');
+    }
+
 
     public function get_top_5_disease($request)
     {
