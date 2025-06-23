@@ -1550,6 +1550,7 @@ Route::prefix('v1')->group(function () {
             });
     });
 
+    // Item List
     Route::prefix('item-lists')->group(function () {
         Route::controller(App\Http\Controllers\API\V1\ItemList\ItemListController::class)
             ->middleware(('auth:api'))
@@ -1557,6 +1558,17 @@ Route::prefix('v1')->group(function () {
                 Route::get('item-list', 'index');
                 Route::post('item-list', 'store');
                 Route::delete('item-list/{itemList}', 'destroy');
+            });
+    });
+
+    // Mental Health
+    Route::prefix('mental-health')->group(function () {
+        Route::controller(App\Http\Controllers\API\V1\MentalHealth\PatientMhController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('records', 'index');
+                Route::post('records', 'store');
+                Route::delete('records/{mentalHealth}', 'destroy');
             });
     });
 
