@@ -357,8 +357,8 @@ class EclaimsUploadController extends Controller
                 $result .= $xml->saveXML($node)."\n";
             }
             // return gettype($result);
-            // $creds->cipher_key
-            $encryptedXml = $service->encryptData($result, 'PHilheaLthDuMmyZ04073');
+            $cipherKey = $creds->cipher_key;
+            $encryptedXml = $service->encryptData($result, $cipherKey);
             Storage::disk('spaces')->put($path.'.enc', $encryptedXml, ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
 
             $message = 'Created Successfully!';
