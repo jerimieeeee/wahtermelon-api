@@ -207,7 +207,8 @@ class EclaimsSyncController extends Controller
         $xml = new ArrayToXml($array, $root, true, 'UTF-8');
         $xml_final = $xml->dropXmlDeclaration()->toXml();
 
-        $payloadData = json_decode($service->encryptData($xml_final, 'PHilheaLthDuMmyZ04073'));
+        $cipherKey = $this->getCipherKey($request);
+        $payloadData = json_decode($service->encryptData($xml_final, $cipherKey));
 
         $result = $this->postServiceMethod('validateeSOA', $payloadData, $service);
         $response = $this->handleReponse($result, $service);
@@ -224,6 +225,22 @@ class EclaimsSyncController extends Controller
         } else {
             return $response;
         }
+    }
+
+    private function getCipherKey($request)
+    {
+        if($request->program_code == 'hf' || !$request->program_code) {
+            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+        } else {
+            $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
+            $data = PhilhealthCredential::where('program_code', $programCode)->first();
+        }
+
+        if($data == null) {
+            return response()->json(['message' => 'No Cipher Key found for this facility'], 404);
+        }
+
+        return $cipherKey = $data->cipher_key;
     }
 
     private function iterateEsoa($request)
@@ -369,8 +386,9 @@ class EclaimsSyncController extends Controller
             'birthdate' => $request->birthdate
         ];
 
+        $cipherKey = $this->getCipherKey($request);
         $jsonParams =  json_encode($params);
-        $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
+        $payloadData = json_decode($service->encryptData($jsonParams, $cipherKey));
 
         $result = $this->postServiceMethod('getDoctorPAN', $payloadData, $service);
         return $this->handleReponse($result, $service);
@@ -388,8 +406,9 @@ class EclaimsSyncController extends Controller
             'birthdate' => $request->birthdate,
         ];
 
+        $cipherKey = $this->getCipherKey($request);
         $jsonParams =  json_encode($params);
-        $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
+        $payloadData = json_decode($service->encryptData($jsonParams, $cipherKey));
 
         $result = $this->postServiceMethod('getMemberPIN', $payloadData, $service);
         return $this->handleReponse($result, $service);
@@ -509,8 +528,9 @@ class EclaimsSyncController extends Controller
             'isFinal' => 'Y',
         ];
 
+        $cipherKey = $this->getCipherKey($request);
         $jsonParams =  json_encode($params);
-        $payloadData = json_decode($service->encryptData($jsonParams, 'PHilheaLthDuMmyZ04073'));
+        $payloadData = json_decode($service->encryptData($jsonParams, $cipherKey));
 
         $result = $this->postServiceMethod('isClaimEligible', $payloadData, $service);
         return $this->handleReponse($result, $service);
