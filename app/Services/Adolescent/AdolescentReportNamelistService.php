@@ -180,7 +180,7 @@ class AdolescentReportNamelistService
                         ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
                         ->where('dental_oral_health_conditions.dental_caries_flag', 1);
                 })
-                ->when($request->indicator == 'medical_concerns', function ($q) use ($request) {
+                ->when($request->indicator == 'mental_concerns', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(consult_asrh_rapids.assessment_date)'), [$request->start_date, $request->end_date])
                         ->where(function ($query) {
@@ -191,7 +191,8 @@ class AdolescentReportNamelistService
                                 $query->where('consult_asrh_rapid_answers.lib_rapid_questionnaire_id', 12)
                                     ->where('consult_asrh_rapid_answers.answer', 1);
                             });
-                        });
+                        })
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'accident', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
@@ -213,7 +214,8 @@ class AdolescentReportNamelistService
                                 $query->where('consult_asrh_rapid_answers.lib_rapid_questionnaire_id', 10)
                                     ->where('consult_asrh_rapid_answers.answer', 1);
                             });
-                        });
+                        })
+                        ->groupBy('patients.id');
                 });
             })
             // AGE 15-19
@@ -337,7 +339,7 @@ class AdolescentReportNamelistService
                             ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
                             ->where('dental_oral_health_conditions.dental_caries_flag', 1);
                     })
-                    ->when($request->indicator == 'medical_concerns', function ($q) use ($request) {
+                    ->when($request->indicator == 'mental_concerns', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(consult_asrh_rapids.assessment_date)'), [$request->start_date, $request->end_date])
                             ->where(function ($query) {
@@ -348,7 +350,8 @@ class AdolescentReportNamelistService
                                     $query->where('consult_asrh_rapid_answers.lib_rapid_questionnaire_id', 12)
                                         ->where('consult_asrh_rapid_answers.answer', 1);
                                 });
-                            });
+                            })
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'accident', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19")
@@ -370,7 +373,8 @@ class AdolescentReportNamelistService
                                         $query->where('consult_asrh_rapid_answers.lib_rapid_questionnaire_id', 10)
                                             ->where('consult_asrh_rapid_answers.answer', 1);
                                     });
-                            });
+                            })
+                            ->groupBy('patients.id');
                     });
             })
             ->whereIn('patients.gender', explode(',', $request->gender));
