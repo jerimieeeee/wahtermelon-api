@@ -229,8 +229,13 @@ class EclaimsSyncController extends Controller
 
     private function getCipherKey($request)
     {
-        $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
-        $data = PhilhealthCredential::where('program_code', $programCode)->first();
+        if($request->program_code == 'hf' || !$request->program_code) {
+            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+        } else {
+            $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
+            $data = PhilhealthCredential::where('program_code', $programCode)->first();
+        }
+
         if($data == null) {
             return response()->json(['message' => 'No Cipher Key found for this facility'], 404);
         }
