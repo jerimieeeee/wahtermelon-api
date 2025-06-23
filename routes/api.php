@@ -1301,6 +1301,7 @@ Route::prefix('v1')->group(function () {
         Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsSyncController::class)
             ->middleware(('auth:api'))
             ->group(function () {
+                Route::post('get-token', 'GetToken');
                 Route::post('check-ws', 'checkWS');
                 Route::post('case-rate', 'SearchCaseRate');
                 Route::post('get-member-pin', 'GetMemberPIN');

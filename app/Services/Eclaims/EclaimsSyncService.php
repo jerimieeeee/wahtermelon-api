@@ -23,7 +23,8 @@ class EclaimsSyncService
         ];
 
         $onlineUrls = [
-            'https://ecstest.philhealth.gov.ph/PHIC/Claims3.0'
+            'https://phicweb.philhealth.gov.ph/PHIC/Claims3.0'
+            // 'https://ecstest.philhealth.gov.ph/PHIC/Claims3.0'
             /* 'https://eclaimslive.philhealth.gov.ph:8077/SOAP',
             'https://eclaimslive1.philhealth.gov.ph:8077/SOAP',
             'https://eclaimslive2.philhealth.gov.ph:8077/SOAP',
