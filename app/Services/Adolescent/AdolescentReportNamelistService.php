@@ -101,7 +101,8 @@ class AdolescentReportNamelistService
                 ->when($request->indicator == 'immunization', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(patient_vaccines.vaccine_date)'), [$request->start_date, $request->end_date])
-                        ->whereIn('patient_vaccines.vaccine_id', ['TDGR7', 'MRGR7', 'HPV']);
+                        ->whereIn('patient_vaccines.vaccine_id', ['TDGR7', 'MRGR7', 'HPV'])
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'medical_consultation', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
@@ -159,17 +160,20 @@ class AdolescentReportNamelistService
                 ->when($request->indicator == 'smoker', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
-                        ->where('patient_social_histories.smoking', 'Y');
+                        ->where('patient_social_histories.smoking', 'Y')
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'alcohol_drinker', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
-                        ->where('patient_social_histories.alcohol', 'Y');
+                        ->where('patient_social_histories.alcohol', 'Y')
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'illicit_drugs', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
-                        ->where('patient_social_histories.illicit_drugs', 'Y');
+                        ->where('patient_social_histories.illicit_drugs', 'Y')
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'dental_carries', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
@@ -249,12 +253,14 @@ class AdolescentReportNamelistService
                     ->when($request->indicator == 'iron', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_services.service_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(patient_services.service_date)'), [$request->start_date, $request->end_date])
-                            ->where('patient_services.lib_service_id', 'IRON');
+                            ->where('patient_services.lib_service_id', 'IRON')
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'immunization', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vaccines.vaccine_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(patient_vaccines.vaccine_date)'), [$request->start_date, $request->end_date])
-                            ->whereIn('patient_vaccines.vaccine_id', ['TDGR7', 'MRGR7', 'HPV']);
+                            ->whereIn('patient_vaccines.vaccine_id', ['TDGR7', 'MRGR7', 'HPV'])
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'medical_consultation', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19")
@@ -311,17 +317,20 @@ class AdolescentReportNamelistService
                     ->when($request->indicator == 'smoker', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
-                            ->where('patient_social_histories.smoking', 'Y');
+                            ->where('patient_social_histories.smoking', 'Y')
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'alcohol_drinker', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
-                            ->where('patient_social_histories.alcohol', 'Y');
+                            ->where('patient_social_histories.alcohol', 'Y')
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'illicit_drugs', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_social_histories.updated_at) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(patient_social_histories.updated_at)'), [$request->start_date, $request->end_date])
-                            ->where('patient_social_histories.illicit_drugs', 'Y');
+                            ->where('patient_social_histories.illicit_drugs', 'Y')
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'dental_carries', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19")

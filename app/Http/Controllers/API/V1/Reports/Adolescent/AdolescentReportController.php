@@ -18,7 +18,8 @@ class AdolescentReportController extends Controller
         $report3 = $adolescentReportService->get_fp_service($request)->get();
         $report4 = $adolescentReportService->get_prenatal($request)->get();
         $report5 = $adolescentReportService->get_iron($request)->get();
-        $report6 = $adolescentReportService->get_top_5_disease($request)->get();
+        $report6 = $adolescentReportService->get_social_histories($request)->get();
+        $report7 = $adolescentReportService->get_top_5_disease($request)->get();
 
         return [
             'data' => [
@@ -27,7 +28,8 @@ class AdolescentReportController extends Controller
                 'fp' => $report3,
                 'prenatal' => $report4,
                 'iron' => $report5,
-                'top5' => $report6,
+                'social_histories' => $report6,
+                'top5' => $report7,
                 ]
         ];
 
