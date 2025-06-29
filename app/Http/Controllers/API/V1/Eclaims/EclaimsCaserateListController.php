@@ -35,6 +35,9 @@ class EclaimsCaserateListController extends Controller
     public function index(Request $request)//: ResourceCollection
     {
         $query = EclaimsCaserateList::query()
+            ->when(isset($request->id), function ($query) use ($request) {
+                return $query->where('id', $request->id);
+            })
             ->when(isset($request->patient_id), function ($query) use ($request) {
                 return $query->wherePatientId($request->patient_id);
             })
@@ -44,7 +47,6 @@ class EclaimsCaserateListController extends Controller
             })
             ->when(isset($request->eclaims_id_arr), function ($query) use ($request) {
                 $arrayData = explode(',', $request->eclaims_id_arr);
-
                 return $query->whereNotIn('id', $arrayData);
             })
             ->with('attendant');
