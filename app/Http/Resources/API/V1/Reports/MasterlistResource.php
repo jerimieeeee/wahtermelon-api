@@ -43,7 +43,6 @@ class MasterlistResource extends JsonResource
             ],
             'bt' => [
                 'name' => $this->name,
-                'age' => $this->age,
                 'gender' => $this->gender,
                 'address' => $this->address,
                 'birthdate' => $this->birthdate,

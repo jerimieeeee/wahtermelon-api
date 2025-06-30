@@ -50,167 +50,33 @@ class ImportController extends Controller
                         $row[$key] = number_format((float) $value, 0, '', ''); // Convert to full number as text
                     }
                 }
-                $patient = Patient::query()->where([
-                    'last_name' => $row['LAST NAME'],
-                    'first_name' => $row['FIRST NAME'],
-                    'middle_name' => $row['MIDDLE NAME'],
-                    'suffix_name' => $row['SUFFIX'],
-                    'birthdate' => $row['BIRTHDATE'],
-                ])->first();
-
-                if ($patient) {
-                    $consultDate = Carbon::parse($row['CONSULTATION DATE'])->format('Y-m-d');
-                    $consult = Consult::query()
-                    ->where(['patient_id' => $patient->id, 'pt_group' => 'cn', 'is_konsulta' => 1])
-                    ->whereDate('consult_date', $consultDate)->first();
-                    if ($consult) {
-                        $medicineList = explode(',', $row['MEDICINE LIST ID']);
-                            $dispenseList = explode(',', $row['DISPENSE QUANTITY']);
-                            $medicines = [];
-                            foreach ($medicineList as $key => $medicineId) {
-                                // dd($medicineId);
-                                $data = MedicineList::query()
-                                ->select(
-                                    "facility_code",
-                                    "brand_name",
-                                    "medicine_code",
-                                    "konsulta_medicine_code",
-                                    "added_medicine",
-                                    "dosage_quantity",
-                                    "dosage_uom",
-                                    "dose_regimen",
-                                    "instruction_quantity",
-                                    "medicine_purpose",
-                                    "purpose_other",
-                                    "duration_intake",
-                                    "duration_frequency",
-                                    "quantity",
-                                    "quantity_preparation",
-                                    "medicine_route_code",
-                                )
-                                ->find($medicineId);
-                                if(!$data) {
-                                    Log::warning("Medicine ID not found", [
-                                        'medicine_id' => $medicineId,
-                                        'row' => $row,
-                                    ]);
-                                }
-                            }
-                        $physicalExams = ['ABDOMEN12', 'CHEST06', 'GENITOURINARY01', 'HEART05', 'NEURO06', 'RECTAL01', 'SKIN15', 'HEENT11'];
-                            foreach ($physicalExams as $pe) {
-                                $consult->consultNotes->physicalExam()->updateOrCreate([
-                                    'facility_code' => 'DOH000000000048882',
-                                    'user_id' => $patient->user_id,
-                                    'pe_id' => $pe
-                                ], ['pe_id' => $pe]);
-                            }
-                        $consult->consultNotes->management()->updateOrCreate([
-                            'facility_code' => 'DOH000000000048882',
-                            'patient_id' => $patient->id,
-                            'management_code' => $row['MGMT/COUNSELLING'],
-                        ], [
-                            'user_id' => $patient->user_id,
-                            'management_code' => $row['MGMT/COUNSELLING']
-                        ]);
-
-                        if($consult->prescription()->doesntExist() && $row['MEDICINE LIST ID'] != 'NA') {
-                            $medicineList = explode(',', $row['MEDICINE LIST ID']);
-                            $dispenseList = explode(',', $row['DISPENSE QUANTITY']);
-                            foreach ($medicineList as $key => $medicineId) {
-                                // dd($medicineId);
-                                $data = MedicineList::query()
-                                ->select(
-                                    "facility_code",
-                                    "brand_name",
-                                    "medicine_code",
-                                    "konsulta_medicine_code",
-                                    "added_medicine",
-                                    "dosage_quantity",
-                                    "dosage_uom",
-                                    "dose_regimen",
-                                    "instruction_quantity",
-                                    "medicine_purpose",
-                                    "purpose_other",
-                                    "duration_intake",
-                                    "duration_frequency",
-                                    "quantity",
-                                    "quantity_preparation",
-                                    "medicine_route_code",
-                                )
-                                ->find($medicineId);
-
-                                if(!$data) {
-                                    dd([$patient, $medicineId]);
-                                }
-                                $prescription = $data->toArray();
-                                $prescriptionData = array_filter($prescription, function ($value) {
-                                    return $value !== null && $value !== "";
-                                });
-                                $prescriptionData['user_id'] = $patient->user_id;
-                                $prescriptionData['patient_id'] = $patient->id;
-                                //$prescriptionData['consult_id'] = $consult->id;
-                                $prescriptionData['prescribed_by'] = '9b0665bf-f899-4b1e-bbdb-b2d7da0d880e';
-                                $prescriptionData['prescription_date'] = $row['PRESCRIPTION DATE'];
-                                $prescribeMedicine = $consult->prescription()->create($prescriptionData);
-
-                                $dispenseMedicine = [
-                                    'facility_code' => 'DOH000000000048882',
-                                    'user_id' => $patient->user_id,
-                                    'patient_id' => $patient->id,
-                                    'dispensing_date' => $row['DISPENSING DATE'],
-                                    'dispense_quantity' => $dispenseList[$key],
-                                    'remarks' => 'NA'
-                                ];
-                                $prescribeMedicine->dispensing()->create($dispenseMedicine);
-                            }
-                        }
-                        //dd('ok');
-                    }
-                }
-                /* if ($row['MEDICINE LIST ID'] == 'NA') {
-                    dd($row['MEDICINE LIST ID']);
-                } */
-                /* $medicineList = explode(',', $row['MEDICINE LIST ID']);
-                    foreach ($medicineList as $key => $medicineId) {
-                        // dd($medicineId);
-                        $data = MedicineList::query()
-                            ->find($medicineId)
-                            ->select(
-                                "facility_code",
-                                "brand_name",
-                                "medicine_code",
-                                "konsulta_medicine_code",
-                                "added_medicine",
-                                "dosage_quantity",
-                                "dosage_uom",
-                                "dose_regimen",
-                                "instruction_quantity",
-                                "medicine_purpose",
-                                "purpose_other",
-                                "duration_intake",
-                                "duration_frequency",
-                                "quantity",
-                                "quantity_preparation",
-                                "medicine_route_code",
-                            )
-                            ->first();
-                        $prescription = $data->toArray();
-                        $prescriptionData = array_filter($prescription, function ($value) {
-                            return $value !== null && $value !== "";
-                        });
-                        dd($prescriptionData);
-                    }
-                $randomUser = User::query()->where('facility_code', 'DOH000000000048882')->where('is_active', 1)->where('designation_code', '!=', 'MD')->inRandomOrder()->first();
-
+                list($last_name, $first_name) = explode(',', $row['ENCODER']);
+                //$randomUser = User::query()->where('facility_code', 'DOH000000000048882')->where('is_active', 1)->where('designation_code', '!=', 'MD')->inRandomOrder()->first();
+                $randomUser = User::query()->where('last_name', $last_name)->where('first_name', trim($first_name))->where('facility_code', 'DOH000000000048882')->first();
                 //dd($randomUser->konsultaCredential->accreditation_number);
                 //dd($row);
                 $row['BIRTHDATE'] = Carbon::parse($row['BIRTHDATE'])->format('Y-m-d');
-                $consultDate = Carbon::parse($row['CONSULTATION DATE'])
+                /* $consultDate = Carbon::parse($row['CONSULTATION DATE'])
                     ->setTime(rand(9, 16), rand(0, 59), rand(0, 59)); // Set a random time between 9:00:00 and 16:59:59
                 //->format('Y-m-d H:i:s');
                 $row['CONSULTATION DATE'] = $consultDate->format('Y-m-d H:i:s');
                 $row['VITALS DATE 1st'] = $consultDate->addMinutes(5)->format('Y-m-d H:i:s');
-                $row['VITALS DATE 2nd'] = $consultDate->addMinutes(5)->format('Y-m-d H:i:s');
+                $row['VITALS DATE 2nd'] = $consultDate->addMinutes(5)->format('Y-m-d H:i:s'); */
+                if (!empty($row['CONSULTATION DATE'])) {
+                    $consultDate = Carbon::parse($row['CONSULTATION DATE'])
+                        ->setTime(rand(9, 16), rand(0, 59), rand(0, 59));
+
+                    $row['CONSULTATION DATE'] = $consultDate->format('Y-m-d H:i:s');
+                    $row['VITALS DATE 1st'] = $consultDate->copy()->addMinutes(5)->format('Y-m-d H:i:s');
+                    $row['VITALS DATE 2nd'] = $consultDate->copy()->addMinutes(10)->format('Y-m-d H:i:s');
+                } else {
+                    $enlistmentDate = Carbon::parse($row['ENLISTMENT DATE'])
+                        ->setTime(rand(9, 16), rand(0, 59), rand(0, 59));
+
+                    // Leave CONSULTATION DATE as-is (null/empty)
+                    $row['VITALS DATE 1st'] = $enlistmentDate->copy()->addMinutes(5)->format('Y-m-d H:i:s');
+                    $row['VITALS DATE 2nd'] = $enlistmentDate->copy()->addMinutes(10)->format('Y-m-d H:i:s');
+                }
 
                 $patient = Patient::query()->where([
                     'last_name' => $row['LAST NAME'],
@@ -270,6 +136,26 @@ class ImportController extends Controller
                     //dd('social');
                 }
 
+                if ($patient->patientHistory->isEmpty()) {
+                    $patient->patientHistory()->create([
+                        'facility_code' => 'DOH000000000048882',
+                        'user_id' => $randomUser->id,
+                        'patient_id' => $patient->id,
+                        'medical_history_id' => 20,
+                        'category' => 1
+                    ]);
+                }
+
+                if ($patient->familyHistory->isEmpty()) {
+                    $patient->patientHistory()->create([
+                        'facility_code' => 'DOH000000000048882',
+                        'user_id' => $randomUser->id,
+                        'patient_id' => $patient->id,
+                        'medical_history_id' => 20,
+                        'category' => 2
+                    ]);
+                }
+
                 //dd($patient->householdFolder->id);
                 if ($patient->householdFolder === null) {
                     $barangay = Barangay::query()->where('psgc_10_digit_code', 'LIKE', '%'.$row['ADDRESS'])->first();
@@ -281,14 +167,14 @@ class ImportController extends Controller
                     ])->householdMember()->create(['patient_id' => $patient->id, 'user_id' => $randomUser->id, 'family_role_code' => $row['FAMILY ROLE']]);
                 }
 
-                if ($patient->philhealthLatest === null) {
+                if ($patient->philhealthCurrentYear()->doesntExist()) {
                     $philhealthTransactionDate = Carbon::parse($row['ENLISTMENT DATE'])->format('Ym');
                     $row['ENLISTMENT DATE'] = Carbon::parse($row['ENLISTMENT DATE'])->format('Y-m-d');
                     $row['EFFECTIVITY YEAR'] = Carbon::parse($row['ENLISTMENT DATE'])->format('Y');
 
                     $philhealthPrefix = $randomUser->konsultaCredential->accreditation_number . $philhealthTransactionDate;
                     $philhealthTransactionNumber = IdGenerator::generate(['table' => 'patient_philhealth', 'field' => 'transaction_number', 'length' => 21, 'prefix' => $philhealthPrefix, 'reset_on_prefix_change' => true]);
-                    $patient->philhealthLatest()->create([
+                    $philhealthData = [
                         'facility_code' => 'DOH000000000048882',
                         'transaction_number' => $philhealthTransactionNumber,
                         'patient_id' => $patient->id,
@@ -300,18 +186,34 @@ class ImportController extends Controller
                         'package_type_id' => 'K',
                         'membership_type_id' => $row['MEMBERSHIP TYPE'],
                         'membership_category_id' => $row['MEMBERSHIP CATEGORY'],
-                    ]);
+                    ];
+                    if ($row['MEMBERSHIP TYPE'] === 'DD') {
+                        $philhealthData['member_pin'] = $row['MM PIN'];
+                        $philhealthData['member_last_name'] = $row['MM LAST NAME'];
+                        $philhealthData['member_first_name'] = $row['MM FIRST NAME'];
+                        $philhealthData['member_middle_name'] = $row['MM MIDDLE NAME'];
+                        $philhealthData['member_suffix_name'] = $row['MM SUFFIX'];
+                        $philhealthData['member_birthdate'] = $row['MM BIRTHDATE'];
+                        $philhealthData['member_gender'] = $row['MM SEX'];
+                        $philhealthData['member_relation_id'] = $row['MM RELATION TO DD'];
+                    }
+
+                    $patient->philhealthLatest()->create($philhealthData);
                 }
 
                 //dd($row);
-                $consult = Consult::query()
-                    ->where(['patient_id' => $patient->id, 'pt_group' => 'cn'])
-                    ->whereDate('consult_date', Carbon::parse($row['CONSULTATION DATE'])->format('Y-m-d'))->first();
+                if (!empty($row['CONSULTATION DATE'])) {
+                    $consult = Consult::query()
+                        ->where(['patient_id' => $patient->id, 'pt_group' => 'cn'])
+                        ->whereDate('consult_date', Carbon::parse($row['CONSULTATION DATE'])->format('Y-m-d'))->first();
+                } else {
+                    $consult = null;
+                }
 
                 if (!$consult) {
                     $patientVitals = new PatientVitalsService();
-                    $years = Carbon::parse($patient->birthdate)->diffInYears($row['VITALS DATE 1st']);
-                    $months = Carbon::parse($patient->birthdate)->diffInMonths($row['VITALS DATE 1st']);
+                    $years = Carbon::parse($patient->birthdate)->diffInYears($row['VITALS DATE 1st'], true);
+                    $months = Carbon::parse($patient->birthdate)->diffInMonths($row['VITALS DATE 1st'], true);
                     //dd(['Years' => $years, 'Months' => $months, 'Birthdate' => $patient, 'Vitals Date' => $row['VITALS DATE 1st']]);
                     $bp1 = explode('/',$row['BP1']);
                     $bp2 = explode('/',$row['BP2']);
@@ -355,28 +257,35 @@ class ImportController extends Controller
                         $firstVitalDetails['patient_weight_for_height'] = $weightForHeightClass;
                     }
 
-                    $consultTransactionDate = Carbon::parse($row['CONSULTATION DATE'])->format('Ym');
-                    $consultPrefix = $randomUser->konsultaCredential->accreditation_number . $consultTransactionDate;
-                    $consultTransactionNumber = IdGenerator::generate(['table' => 'consults', 'field' => 'transaction_number', 'length' => 21, 'prefix' => $consultPrefix, 'reset_on_prefix_change' => true]);
+                    if (!empty($row['CONSULTATION DATE'])) {
+                        $consultTransactionDate = Carbon::parse($row['CONSULTATION DATE'])->format('Ym');
+                        $consultPrefix = $randomUser->konsultaCredential->accreditation_number . $consultTransactionDate;
+                        $consultTransactionNumber = IdGenerator::generate(['table' => 'consults', 'field' => 'transaction_number', 'length' => 21, 'prefix' => $consultPrefix, 'reset_on_prefix_change' => true]);
 
-                    $consult = Consult::query()->create([
-                        'facility_code' => 'DOH000000000048882',
-                        'transaction_number' => $consultTransactionNumber,
-                        'user_id' => $randomUser->id,
-                        'patient_id' => $patient->id,
-                        'is_konsulta' => 1,
-                        'physician_id' => '9b0665bf-f899-4b1e-bbdb-b2d7da0d880e',
-                        'consult_date' => $row['CONSULTATION DATE'],
-                        'consult_done' => 1,
-                        'pt_group' => 'cn'
-                    ]);
+                        $consult = Consult::query()->create([
+                            'facility_code' => 'DOH000000000048882',
+                            'transaction_number' => $consultTransactionNumber,
+                            'user_id' => $randomUser->id,
+                            'patient_id' => $patient->id,
+                            'is_konsulta' => 1,
+                            'physician_id' => '9b0665bf-f899-4b1e-bbdb-b2d7da0d880e',
+                            'consult_date' => $row['CONSULTATION DATE'],
+                            'consult_done' => 1,
+                            'pt_group' => 'cn'
+                        ]);
+                    }
 
-                    $firstVitalDetails['consult_id'] = $consult->id;
+                    //$firstVitalDetails = [];
+
+                    // Only add consult_id if CONSULTATION DATE is not empty
+                    if (!empty($row['CONSULTATION DATE'])) {
+                        $firstVitalDetails['consult_id'] = $consult->id;
+                    }
 
                     $vitals1 = PatientVitals::query()->create([
-                        'vitals_date' => $row['VITALS DATE 1st'],
-                        'bp_systolic' => $bp1[0],
-                        'bp_diastolic' => $bp1[1],
+                            'vitals_date' => $row['VITALS DATE 1st'],
+                            'bp_systolic' => $bp1[0],
+                            'bp_diastolic' => $bp1[1],
                         ] + $firstVitalDetails);
 
                     $vitals2 = PatientVitals::query()->create([
@@ -385,59 +294,248 @@ class ImportController extends Controller
                             'bp_diastolic' => $bp2[1],
                         ] + $firstVitalDetails);
 
-                    $notes = $consult->consultNotes()->create([
-                        'facility_code' => 'DOH000000000048882',
-                        'user_id' => $randomUser->id,
-                        'patient_id' => $patient->id,
-                        'complaint' => $row['COMPLAINT NOTES'],
-                        'history' => $row['HISTORY NOTES'],
-                        'general_survey_code' => $row['GENERAL SURVEY'],
-                    ]);
+                    if (!empty($row['CONSULTATION DATE'])) {
 
-                    $complaint = $notes->complaints()->create([
-                        'facility_code' => 'DOH000000000048882',
-                        'user_id' => $randomUser->id,
-                        'consult_id' => $consult->id,
-                        'patient_id' => $patient->id,
-                        'complaint_id' => $row['CHIEF COMPLAINT'] == 'OTEHRS' ? 'OTHERS' : $row['CHIEF COMPLAINT']
-                    ]);
+                        $notes = $consult->consultNotes()->create([
+                            'facility_code' => 'DOH000000000048882',
+                            'user_id' => $randomUser->id,
+                            'patient_id' => $patient->id,
+                            'complaint' => $row['COMPLAINT NOTES'],
+                            'history' => $row['HISTORY NOTES'],
+                            'physical_exam' => $row['PE REMARKS'],
+                            'general_survey_code' => $row['GENERAL SURVEY'],
+                        ]);
 
-                    $management = $notes->management()->create([
-                        'facility_code' => 'DOH000000000048882',
-                        'user_id' => $randomUser->id,
-                        'patient_id' => $patient->id,
-                        'management_code' => $row['MGMT/COUNSELLING'],
-                    ]);
+                        $complaint = $notes->complaints()->create([
+                            'facility_code' => 'DOH000000000048882',
+                            'user_id' => $randomUser->id,
+                            'consult_id' => $consult->id,
+                            'patient_id' => $patient->id,
+                            'complaint_id' => $row['CHIEF COMPLAINT'] == 'OTEHRS' ? 'OTHERS' : $row['CHIEF COMPLAINT']
+                        ]);
 
-                    if (Str::contains($row['FINAL DIAGNOSIS'], ';')) {
-                        $icd10s = array_map('trim', explode(';', $row['FINAL DIAGNOSIS'])); // Split and trim
-                        foreach ($icd10s as $icd10) {
+                        $management = $notes->management()->create([
+                            'facility_code' => 'DOH000000000048882',
+                            'user_id' => $randomUser->id,
+                            'patient_id' => $patient->id,
+                            'management_code' => $row['MGMT/COUNSELLING'],
+                        ]);
+
+                        if (Str::contains($row['FINAL DIAGNOSIS'], [';', ','])) {
+                            //$icd10s = array_map('trim', explode(';', $row['FINAL DIAGNOSIS'])); // Split and trim
+                            $icd10s = array_map('trim', preg_split('/[;,]/', $row['FINAL DIAGNOSIS']));
+                            foreach ($icd10s as $icd10) {
+                                $finalDx = $notes->finaldx()->create([
+                                    'facility_code' => 'DOH000000000048882',
+                                    'user_id' => '9b0665bf-f899-4b1e-bbdb-b2d7da0d880e',
+                                    'icd10_code' => $icd10
+                                ]);
+                            }
+                        } else {
                             $finalDx = $notes->finaldx()->create([
                                 'facility_code' => 'DOH000000000048882',
                                 'user_id' => '9b0665bf-f899-4b1e-bbdb-b2d7da0d880e',
-                                'icd10_code' => $icd10
+                                'icd10_code' => $row['FINAL DIAGNOSIS']
                             ]);
                         }
-                    } else {
-                        $finalDx = $notes->finaldx()->create([
-                            'facility_code' => 'DOH000000000048882',
-                            'user_id' => '9b0665bf-f899-4b1e-bbdb-b2d7da0d880e',
-                            'icd10_code' => $row['FINAL DIAGNOSIS']
-                        ]);
+
+                        $physicalExams = ['ABDOMEN12', 'CHEST06', 'GENITOURINARY01', 'HEART05', 'NEURO06', 'RECTAL01', 'SKIN15', 'HEENT11'];
+                        foreach ($physicalExams as $pe)
+                            $notes->physicalExam()->create([
+                                'facility_code' => 'DOH000000000048882',
+                                'user_id' => $randomUser->id,
+                                'pe_id' => $pe
+                            ]);
+
+                        if($consult->prescription()->doesntExist() && $row['MEDICINE LIST ID'] != 'NA') {
+                            $medicineList = explode(',', $row['MEDICINE LIST ID']);
+                            $dispenseList = explode(',', $row['DISPENSE QUANTITY']);
+                            foreach ($medicineList as $key => $medicineId) {
+                                // dd($medicineId);
+                                $data = MedicineList::query()
+                                ->select(
+                                    "facility_code",
+                                    "brand_name",
+                                    "medicine_code",
+                                    "konsulta_medicine_code",
+                                    "added_medicine",
+                                    "dosage_quantity",
+                                    "dosage_uom",
+                                    "dose_regimen",
+                                    "instruction_quantity",
+                                    "medicine_purpose",
+                                    "purpose_other",
+                                    "duration_intake",
+                                    "duration_frequency",
+                                    "quantity",
+                                    "quantity_preparation",
+                                    "medicine_route_code",
+                                )
+                                ->find($medicineId);
+                                if(!$data) {
+                                    Log::warning("Medicine ID not found", [
+                                        'medicine_id' => $medicineId,
+                                        'row' => $row,
+                                    ]);
+                                    continue;
+                                }
+                                $prescription = $data->toArray();
+                                $prescriptionData = array_filter($prescription, function ($value) {
+                                    return $value !== null && $value !== "";
+                                });
+                                $prescriptionData['user_id'] = $randomUser->id;
+                                $prescriptionData['patient_id'] = $patient->id;
+                                //$prescriptionData['consult_id'] = $consult->id;
+                                $prescriptionData['prescribed_by'] = '9b0665bf-f899-4b1e-bbdb-b2d7da0d880e';
+                                $prescriptionData['prescription_date'] = $row['PRESCRIPTION DATE'];
+                                $prescribeMedicine = $consult->prescription()->create($prescriptionData);
+
+                                $dispenseMedicine = [
+                                    'facility_code' => 'DOH000000000048882',
+                                    'user_id' => $randomUser->id,
+                                    'patient_id' => $patient->id,
+                                    'dispensing_date' => $row['DISPENSING DATE'],
+                                    'dispense_quantity' => $dispenseList[$key],
+                                    'remarks' => 'NA'
+                                ];
+                                $prescribeMedicine->dispensing()->create($dispenseMedicine);
+                            }
+                        }
                     }
 
-                    $physicalExams = ['ABDOMEN12', 'CHEST06', 'GENITOURINARY01', 'HEART05', 'NEURO06', 'RECTAL01', 'SKIN15'];
-                    foreach ($physicalExams as $pe)
-                        $notes->physicalExam()->create([
-                            'facility_code' => 'DOH000000000048882',
-                            'user_id' => $randomUser->id,
-                            'pe_id' => $pe
-                        ]);
+                    if (!empty($row['LABORATORY'])) {
+                        $laboratories = array_map('trim', explode('/', $row['LABORATORY']));
+                        foreach ($laboratories as $lab) {
+                            $lab = match ($lab) {
+                                'CHEM' => 'BCHM',
+                                'UA' => 'URN',
+                                'SE' => 'FCAL',
+                                'CXR' => 'CXRAY',
+                                default => $lab,
+                            };
 
-                    //dd($finalDx);
+                            $labRequest = $consult->consultLaboratory()->create([
+                                'facility_code' => 'DOH000000000048882',
+                                'consult_id' => $consult->id,
+                                'user_id' => $randomUser->id,
+                                'patient_id' => $patient->id,
+                                'request_date' => $row['LABORATORY DATE'],
+                                'lab_code' => $lab,
+                                'recommendation_code' => 'Y',
+                                'request_status_code' => 'RQ'
+                            ]);
+
+                            if ($lab === 'CBC') {
+                                $labRequest->cbc()->create([
+                                    'facility_code' => 'DOH000000000048882',
+                                    'consult_id' => $consult->id,
+                                    'user_id' => $randomUser->id,
+                                    'patient_id' => $patient->id,
+                                    'laboratory_date' => $row['LABORATORY DATE'],
+                                    'lab_status_code' => 'D',
+                                    'hemoglobin' => round((float)$row['CBC: HGB'],2),
+                                    'hematocrit' => round((float)$row['CBC: HCT'],2),
+                                    'rbc' => round((float)$row['CBC: RBC'],2),
+                                    'wbc' => round((float)$row['CBC: WBC'],2),
+                                    'neutrophils' => round((float)$row['CBC: SEG'],2),
+                                    'lymphocytes' => round((float)$row['CBC: LYM'],2),
+                                    'monocytes' => round((float)$row['CBC: MON'],2),
+                                    'platelets' => round((float)$row['CBC: PLT'],2),
+                                ]);
+                            }
+
+                            if ($lab === 'BCHM') {
+                                $labRequest->bloodchem()->create([
+                                    'facility_code' => 'DOH000000000048882',
+                                    'consult_id' => $consult->id,
+                                    'user_id' => $randomUser->id,
+                                    'patient_id' => $patient->id,
+                                    'laboratory_date' => $row['LABORATORY DATE'],
+                                    'lab_status_code' => 'D',
+                                    'fbs' => round((float)$row['CHEM: FBS'],2),
+                                    'creatinine' => round((float)$row['CHEM: CREA'],2),
+                                    'ldl' => round((float)$row['CHEM: LDL'],2),
+                                    'hdl' => round((float)$row['CHEM: HDL'],2),
+                                    'cholesterol' => round((float)$row['CHEM: TC'],2),
+                                    'triglycerides' => round((float)$row['CHEM: TG'],2),
+                                ]);
+                            }
+
+                            if ($lab === 'URN') {
+                                $labRequest->urinalysis()->create([
+                                    'facility_code' => 'DOH000000000048882',
+                                    'consult_id' => $consult->id,
+                                    'user_id' => $randomUser->id,
+                                    'patient_id' => $patient->id,
+                                    'laboratory_date' => $row['LABORATORY DATE'],
+                                    'lab_status_code' => 'D',
+                                    'gravity' => $row['UA: GRAVITY'],
+                                    'appearance' => $row['UA: APPEARANCE'],
+                                    'color' => $row['UA: COLOR'],
+                                    'glucose' => $row['UA: GLUCOSE'],
+                                    'proteins' => $row['UA: PROTEIN'],
+                                    'ph' => $row['UA: PH'],
+                                    'rb_cells' => $row['UA: RBC'],
+                                    'wb_cells' => $row['UA: WBC'],
+                                    'bacteria' => $row['UA: BACTERIA'],
+                                ]);
+                            }
+
+                            if ($lab === 'FCAL') {
+                                $labRequest->fecalysis()->create([
+                                    'facility_code' => 'DOH000000000048882',
+                                    'consult_id' => $consult->id,
+                                    'user_id' => $randomUser->id,
+                                    'patient_id' => $patient->id,
+                                    'laboratory_date' => $row['LABORATORY DATE'],
+                                    'lab_status_code' => 'D',
+                                    'color_code' => $row['SE: COLOR'] == 'BROWN' ? 1 : 5,
+                                    'consistency_code' => $row['SE: CONSISTENCY'] == 'SOFT' ? 1 : 4,
+                                    'blood_code' => $row['SE: BLOOD'] == 'ABSENT' ? 'A' : 'P',
+                                    'rbc' => $row['SE: RBC'],
+                                    'wbc' => $row['SE: WBC'],
+                                    'ova' => $row['SE: OVA'],
+                                    'parasite' => $row['SE: PARASITE'],
+                                ]);
+                            }
+
+                            if ($lab === 'ECG') {
+                                $labRequest->ecg()->create([
+                                    'facility_code' => 'DOH000000000048882',
+                                    'consult_id' => $consult->id,
+                                    'user_id' => $randomUser->id,
+                                    'patient_id' => $patient->id,
+                                    'laboratory_date' => $row['LABORATORY DATE'],
+                                    'lab_status_code' => 'D',
+                                    'findings_code' => 1,
+                                ]);
+                            }
+
+                            if ($lab === 'CXRAY') {
+                                if ($row['CXR'] === 'NORMAL') {
+                                    $findingsCode = 1;
+                                }
+                                if ($row['CXR'] === 'BRONCHITIS') {
+                                    $findingsCode = 99;
+                                }
+                                if ($row['CXR'] === 'PNEUMONIA' || $row['CXR'] === 'PNEUMONIA, BASAL ') {
+                                    $findingsCode = 2;
+                                }
+                                $labRequest->chestXray()->create([
+                                    'facility_code' => 'DOH000000000048882',
+                                    'consult_id' => $consult->id,
+                                    'user_id' => $randomUser->id,
+                                    'patient_id' => $patient->id,
+                                    'laboratory_date' => $row['LABORATORY DATE'],
+                                    'lab_status_code' => 'D',
+                                    'findings_code' => $findingsCode,
+                                    'remarks_findings' => $row['CXR'],
+                                ]);
+                            }
+                        }
+                    }
 
                 }
-                dd('done'); */
             });
         });
 

@@ -129,12 +129,12 @@ class MasterlistReportService
     public function get_bloodtype_master_list($request)
     {
         return DB::table('patients')
-            ->selectRaw("
-            CONCAT(patients.last_name, ', ', patients.first_name, ', ', patients.middle_name) AS name,
-            patients.gender,
-            CONCAT(household_folders.address, ', ', barangays.name, ', ', municipalities.name) AS address,
-            patients.birthdate AS birthdate,
-            blood_type_code
+                ->selectRaw("
+                CONCAT(patients.last_name, ', ', patients.first_name, ', ', patients.middle_name) AS name,
+                patients.gender,
+                CONCAT(household_folders.address, ', ', barangays.name, ', ', municipalities.name) AS address,
+                patients.birthdate AS birthdate,
+                blood_type_code
         ")
         ->join('household_members', 'patients.id', '=', 'household_members.patient_id')
         ->join('household_folders', 'household_members.household_folder_id', '=', 'household_folders.id')

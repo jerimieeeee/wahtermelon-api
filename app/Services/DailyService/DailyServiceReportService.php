@@ -49,7 +49,7 @@ class DailyServiceReportService
             'patient',
             'consultNotes',
             'patient.householdFolder',
-            'patient.householdFolder.barangay',
+            'patient.householdFolder.barangay.geographic',
             'philhealthLatest',
             'vitalsLatest',
             'consultNotes.complaints.libComplaints',

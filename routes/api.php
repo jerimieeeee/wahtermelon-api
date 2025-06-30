@@ -978,6 +978,11 @@ Route::prefix('v1')->group(function () {
                 ->group(function () {
                     Route::get('consolidated', 'index');
                 });
+            Route::controller(\App\Http\Controllers\API\V1\Reports\Adolescent\AdolescentReportNamelistController::class)
+                ->middleware('auth:api')
+                ->group(function () {
+                    Route::get('name-list', 'index');
+                });
         });
     });
 
