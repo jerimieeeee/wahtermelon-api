@@ -38,6 +38,7 @@ class AdolescentReportNamelistController extends Controller
             'alcohol_drinker',
             'illicit_drugs',
             'dental_carries',
+            'dm_hypn',
             'mental_concerns',
             'accident',
             'abuse_victim',
