@@ -1157,36 +1157,36 @@ class AdolescentReportService
     {
         return DB::table('patients')
             ->selectRaw("
-                        COUNT(
-                            DISTINCT CASE
+                        SUM(
+                            CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                THEN patients.id
-                                ELSE NULL
+                                THEN 1
+                                ELSE 0
                             END
                         ) AS 'male_10_to_14_dm_hypn',
-                        COUNT(
-                            DISTINCT CASE
+                        SUM(
+                            CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                THEN patients.id
-                                ELSE NULL
+                                THEN 1
+                                ELSE 0
                             END
                         ) AS 'male_15_to_19_dm_hypn',
-                        COUNT(
-                            DISTINCT CASE
+                        SUM(
+                            CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                THEN patients.id
-                                ELSE NULL
+                                THEN 1
+                                ELSE 0
                             END
                         ) AS 'female_10_to_14_dm_hypn',
-                        COUNT(
-                            DISTINCT CASE
+                        SUM(
+                            CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                THEN patients.id
-                                ELSE NULL
+                                THEN 1
+                                ELSE 0
                             END
                         ) AS 'female_15_to_19_dm_hypn'
                     ")

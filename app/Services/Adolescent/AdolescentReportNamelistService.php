@@ -21,7 +21,8 @@ class AdolescentReportNamelistService
                         patients.id AS patient_id,
                         CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
 	                    patients.birthdate,
-	                    patient_vitals.vitals_date
+	                    patient_vitals.vitals_date,
+	                    consult_notes_final_dxes.icd10_code
                     ")
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
@@ -191,7 +192,7 @@ class AdolescentReportNamelistService
                             'E14.6', 'E14.7', 'E14.8', 'E14.9', 'E23.2', 'N08.3', 'N25.1', 'O24', 'O24.0',
                             'O24.1', 'O24.2', 'O24.3', 'O24.4', 'O24.9', 'P70.0', 'P70.2', 'Z13.1', 'Z83.3'
                         ])
-                        ->groupBy('patients.id');
+                        ->groupBy('consult_notes_final_dxes.notes_id');
                 })
                 ->when($request->indicator == 'mental_concerns', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 10 AND 14")
@@ -375,7 +376,7 @@ class AdolescentReportNamelistService
                                 'E14.6', 'E14.7', 'E14.8', 'E14.9', 'E23.2', 'N08.3', 'N25.1', 'O24', 'O24.0',
                                 'O24.1', 'O24.2', 'O24.3', 'O24.4', 'O24.9', 'P70.0', 'P70.2', 'Z13.1', 'Z83.3'
                             ])
-                            ->groupBy('patients.id');
+                            ->groupBy('consult_notes_final_dxes.notes_id');
                     })
                     ->when($request->indicator == 'mental_concerns', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_rapids.assessment_date) BETWEEN 15 AND 19")
