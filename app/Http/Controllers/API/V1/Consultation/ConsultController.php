@@ -219,7 +219,7 @@ class ConsultController extends Controller
     public function store(ConsultRequest $request)
     {
         $request['consult_done'] = 0;
-        if (request('pt_group') == 'cn' || request('pt_group') == 'dn' || request('pt_group') == 'tb' || request('pt_group') == 'cc' || request('pt_group') == 'mc' || request('pt_group') == 'ab' || request('pt_group') == 'fp') {
+        if (request('pt_group') == 'cn' || request('pt_group') == 'dn' || request('pt_group') == 'tb' || request('pt_group') == 'cc' || request('pt_group') == 'mc' || request('pt_group') == 'ab' || request('pt_group') == 'fp' || request('pt_group') == 'mh') {
             $data = Consult::create($request->validated());
             $data->consultNotes()->create($request->validated());
         } else {

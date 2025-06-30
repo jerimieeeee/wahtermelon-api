@@ -42,9 +42,11 @@ class PatientMhController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(PatientMhRequest $request): JsonResponse
     {
-        //
+        $data = PatientMh::updateOrCreate(['id' => $request->id], $request->validated());
+
+        return response()->json(['data' => $data, 'status' => 'Success'], 201);
     }
 
     /**
