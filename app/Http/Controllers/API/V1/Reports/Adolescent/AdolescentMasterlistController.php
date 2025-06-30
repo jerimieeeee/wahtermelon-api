@@ -18,7 +18,7 @@ class AdolescentMasterlistController extends Controller
 
         $report = $adolescentMasterlistService->get_adolescent_masterlist($request);
 
-//        return $re;
+//        return $report;
 
         // Optimize pagination handling
         return $perPage === 'all'

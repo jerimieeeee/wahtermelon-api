@@ -903,7 +903,7 @@ class AdolescentReportService
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
             ->join('consults', 'patients.id', '=', 'consults.patient_id')
-            ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+            ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
             ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
     }

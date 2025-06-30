@@ -22,7 +22,7 @@ class   AdolescentMasterlistService
     {
         return ConsultAsrhRapid::with([
             'patient.genderIdentity',
-            'patient.menstrualHistory',
+            'patient.patientMcLatest.preRegister',
             'patient.vitalsAsrh',
             'livingArrangementType',
             'consult',
