@@ -12,7 +12,7 @@ use App\Traits\FilterByFacility;
 
 class ConsultItemSupply extends Model
 {
-    use HasUlids, FilterByUser, FilterByFacility;
+    use HasUlids, FilterByUser;
 
     protected $table = 'consult_item_supplies';
 
