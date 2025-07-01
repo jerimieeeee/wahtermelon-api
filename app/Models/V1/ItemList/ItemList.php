@@ -13,7 +13,7 @@ use App\Models\V1\Libraries\LibItemClaim;
 
 class ItemList extends Model
 {
-    use HasUlids, FilterByUser;
+    use HasUlids, FilterByUser, FilterByFacility;
 
     protected $guarded = [
         'id',
