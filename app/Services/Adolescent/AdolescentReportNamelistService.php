@@ -21,8 +21,7 @@ class AdolescentReportNamelistService
                         patients.id AS patient_id,
                         CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
 	                    patients.birthdate,
-	                    patient_vitals.vitals_date,
-	                    consult_notes_final_dxes.icd10_code
+	                    consults.consult_date
                     ")
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
@@ -96,7 +95,7 @@ class AdolescentReportNamelistService
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
                         ->where('consults.pt_group', 'cn')
-                        ->groupBy('patients.id', 'consults.consult_date');
+                        ->groupBy('consult_notes.consult_id');
                 })
                 ->when($request->indicator == 'counselling', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14")
@@ -282,7 +281,7 @@ class AdolescentReportNamelistService
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
                             ->where('consults.pt_group', 'cn')
-                            ->groupBy('patients.id', 'consults.consult_date');
+                            ->groupBy('consult_notes.consult_id');
                     })
                     ->when($request->indicator == 'counselling', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19")

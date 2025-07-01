@@ -719,58 +719,6 @@ class AdolescentReportService
                                 ELSE 0
                             END
                         ) AS 'female_15_to_19_medical_consultation',
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'M'
-                                    AND consults.pt_group = 'cn'
-                                    AND (
-                                        management_code = '2'
-                                        OR management_code = '3'
-                                    )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS male_10_to_14_counselling,
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'M'
-                                    AND consults.pt_group = 'cn'
-                                    AND (
-                                        management_code = '2'
-                                        OR management_code = '3'
-                                    )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS male_15_to_19_counselling,
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'F'
-                                    AND consults.pt_group = 'cn'
-                                    AND (
-                                        management_code = '2'
-                                        OR management_code = '3'
-                                    )
-                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS female_10_to_14_counselling,
-                        COUNT(
-                            DISTINCT CASE
-                                WHEN patients.gender = 'F'
-                                AND consults.pt_group = 'cn'
-                                AND (
-                                    management_code = '2'
-                                    OR management_code = '3'
-                                )
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
-                                THEN patients.id
-                                ELSE NULL
-                            END
-                        ) AS female_15_to_19_counselling,
                         SUM(
                             CASE WHEN dental_oral_health_conditions.dental_caries_flag = 1
                                 AND patients.gender = 'M'
@@ -809,9 +757,8 @@ class AdolescentReportService
             })
             ->join('consults', 'patients.id', '=', 'consults.patient_id')
             ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
-            ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
             ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
-            ->leftJoin('dental_oral_health_conditions', 'patients.id', '=', 'dental_oral_health_conditions.patient_id')
+            ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
             ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
     }
 
@@ -1215,6 +1162,72 @@ class AdolescentReportService
                 'E14.6', 'E14.7', 'E14.8', 'E14.9', 'E23.2', 'N08.3', 'N25.1', 'O24', 'O24.0',
                 'O24.1', 'O24.2', 'O24.3', 'O24.4', 'O24.9', 'P70.0', 'P70.2', 'Z13.1', 'Z83.3'
             ])
+            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+    }
+
+    public function get_counselling($request)
+    {
+        return DB::table('patients')
+            ->selectRaw("
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                    AND consults.pt_group = 'cn'
+                                    AND (
+                                        management_code = '2'
+                                        OR management_code = '3'
+                                    )
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS male_10_to_14_counselling,
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'M'
+                                    AND consults.pt_group = 'cn'
+                                    AND (
+                                        management_code = '2'
+                                        OR management_code = '3'
+                                    )
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS male_15_to_19_counselling,
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                    AND consults.pt_group = 'cn'
+                                    AND (
+                                        management_code = '2'
+                                        OR management_code = '3'
+                                    )
+                                    AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 10 AND 14
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS female_10_to_14_counselling,
+                        COUNT(
+                            DISTINCT CASE
+                                WHEN patients.gender = 'F'
+                                AND consults.pt_group = 'cn'
+                                AND (
+                                    management_code = '2'
+                                    OR management_code = '3'
+                                )
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 15 AND 19
+                                THEN patients.id
+                                ELSE NULL
+                            END
+                        ) AS female_15_to_19_counselling
+                    ")
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
+            ->join('consults', 'patients.id', '=', 'consults.patient_id')
+            ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
+            ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
             ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
     }
 
