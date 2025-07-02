@@ -1228,7 +1228,7 @@ class AdolescentReportService
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
             ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
-            ->leftJoin('consult_asrh_comprehensives', 'patients.id', '=', 'consult_asrh_comprehensives.patient_id')
+            ->leftJoin('consult_asrh_comprehensives', 'consult_asrh_rapids.id', '=', 'consult_asrh_comprehensives.consult_asrh_rapid_id')
             ->whereBetween('consult_asrh_comprehensives.assessment_date', [$request->start_date, $request->end_date]);
     }
 
