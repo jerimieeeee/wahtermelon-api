@@ -670,7 +670,8 @@ class AdolescentReportService
                                 1
                             ELSE
                                 0
-                            END) AS male_10_to_14_dental_carries,
+                            END
+                        ) AS male_10_to_14_dental_carries,
                         SUM(
                             CASE WHEN dental_oral_health_conditions.dental_caries_flag = 1
                                 AND patients.gender = 'M'
@@ -678,7 +679,8 @@ class AdolescentReportService
                                 1
                             ELSE
                                 0
-                            END) AS male_15_to_19_dental_carries,
+                            END
+                        ) AS male_15_to_19_dental_carries,
                         SUM(
                             CASE WHEN dental_oral_health_conditions.dental_caries_flag = 1
                                 AND patients.gender = 'F'
@@ -686,7 +688,8 @@ class AdolescentReportService
                                 1
                             ELSE
                                 0
-                            END) AS female_10_to_14_dental_carries,
+                            END
+                        ) AS female_10_to_14_dental_carries,
                         SUM(
                             CASE WHEN dental_oral_health_conditions.dental_caries_flag = 1
                                 AND patients.gender = 'F'
@@ -694,7 +697,8 @@ class AdolescentReportService
                                 1
                             ELSE
                                 0
-                            END) AS female_15_to_19_dental_carries
+                            END
+                        ) AS female_15_to_19_dental_carries
                     ")
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
