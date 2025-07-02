@@ -242,50 +242,6 @@ class AdolescentReportService
                                ELSE NULL
                                END
                         ) AS female_15_to_19_new_pregnant,
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND consult_asrh_comprehensives.deleted_at IS NULL
-                                AND consult_asrh_comprehensives.risky_behavior = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
-                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_10_to_14_risky_behavior',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'M'
-                                AND consult_asrh_comprehensives.deleted_at IS NULL
-                                AND consult_asrh_comprehensives.risky_behavior = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
-                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'male_15_to_19_risky_behavior',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND consult_asrh_comprehensives.deleted_at IS NULL
-                                AND consult_asrh_comprehensives.risky_behavior = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
-                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_10_to_14_risky_behavior',
-                        SUM(
-                            CASE
-                                WHEN patients.gender = 'F'
-                                AND consult_asrh_comprehensives.deleted_at IS NULL
-                                AND consult_asrh_comprehensives.risky_behavior = 1
-                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
-                                AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
-                            END
-                        ) AS 'female_15_to_19_risky_behavior',
                         COUNT(
                             DISTINCT CASE
                                 WHEN patients.gender = 'M'
@@ -548,18 +504,6 @@ class AdolescentReportService
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
                     //female_15_to_19_new_pregnant
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_10_to_14_risky_behavior
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //male_15_to_19_risky_behavior
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_10_to_14_risky_behavior
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59',
-                    //female_15_to_19_risky_behavior
                     $request->start_date . ' 00:00:00',
                     $request->end_date . ' 23:59:59',
                     //male_10_to_14_mental_concern
@@ -1229,6 +1173,59 @@ class AdolescentReportService
             ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
             ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+    }
+
+    public function risky_behavior($request)
+    {
+        return DB::table('patients')
+            ->selectRaw("
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consult_asrh_comprehensives.deleted_at IS NULL
+                                AND consult_asrh_comprehensives.risky_behavior = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_10_to_14_risky_behavior',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'M'
+                                AND consult_asrh_comprehensives.deleted_at IS NULL
+                                AND consult_asrh_comprehensives.risky_behavior = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'male_15_to_19_risky_behavior',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consult_asrh_comprehensives.deleted_at IS NULL
+                                AND consult_asrh_comprehensives.risky_behavior = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_10_to_14_risky_behavior',
+                        SUM(
+                            CASE
+                                WHEN patients.gender = 'F'
+                                AND consult_asrh_comprehensives.deleted_at IS NULL
+                                AND consult_asrh_comprehensives.risky_behavior = 1
+                                AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
+                                THEN 1
+                                ELSE 0
+                            END
+                        ) AS 'female_15_to_19_risky_behavior'
+                    ")
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
+            ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
+            ->leftJoin('consult_asrh_comprehensives', 'patients.id', '=', 'consult_asrh_comprehensives.patient_id')
+            ->whereBetween('consult_asrh_comprehensives.assessment_date', [$request->start_date, $request->end_date]);
     }
 
     public function get_top_5_disease($request)

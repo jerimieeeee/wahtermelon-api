@@ -130,7 +130,8 @@ class AdolescentReportNamelistService
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14")
                         ->whereBetween(DB::raw('DATE(consult_asrh_comprehensives.assessment_date)'), [$request->start_date, $request->end_date])
                         ->whereNull('consult_asrh_comprehensives.deleted_at')
-                        ->where('consult_asrh_comprehensives.risky_behavior', 1);
+                        ->where('consult_asrh_comprehensives.risky_behavior', 1)
+                        ->groupBy('patients.id');
                 })
                 ->when($request->indicator == 'underweight', function ($q) use ($request) {
                     $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 10 AND 14")
@@ -315,7 +316,8 @@ class AdolescentReportNamelistService
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19")
                             ->whereBetween(DB::raw('DATE(consult_asrh_comprehensives.assessment_date)'), [$request->start_date, $request->end_date])
                             ->whereNull('consult_asrh_comprehensives.deleted_at')
-                            ->where('consult_asrh_comprehensives.risky_behavior', 1);
+                            ->where('consult_asrh_comprehensives.risky_behavior', 1)
+                            ->groupBy('patients.id');
                     })
                     ->when($request->indicator == 'underweight', function ($q) use ($request) {
                         $q->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, patient_vitals.vitals_date) BETWEEN 15 AND 19")
