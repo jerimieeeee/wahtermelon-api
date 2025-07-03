@@ -42,7 +42,7 @@ class MortalityReportService
 
     public function get_mortality_natality($request)
     {
-        return DB::table('patient_death_records')
+        return DB::table('patients')
             ->selectRaw("
                         SUM(
                             CASE WHEN patients.gender = 'M'
@@ -403,10 +403,10 @@ class MortalityReportService
                     //BINDINGS FOR live_births_15_19_male_female
                     $request->start_date, $request->end_date,
                     ])
-            ->join('patients', 'patient_death_records.patient_id', '=', 'patients.id')
+            ->leftJoin('patient_death_records', 'patients.id', '=', 'patient_death_records.patient_id')
             ->leftJoin('patient_mc', 'patients.id', '=', 'patient_mc.patient_id')
             ->leftJoin('patient_mc_post_registrations', 'patient_mc.id', '=', 'patient_mc_post_registrations.patient_mc_id')
-            ->join('users', 'patient_death_records.user_id', '=', 'users.id')
+            ->join('users', 'patients.user_id', '=', 'users.id')
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             });
