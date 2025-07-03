@@ -404,11 +404,11 @@ class MortalityReportService
                     $request->start_date, $request->end_date,
                     ])
             ->join('patients', 'patient_death_records.patient_id', '=', 'patients.id')
-            ->leftJoin('patient_mc', 'patient_death_records.patient_id', '=', 'patient_mc.patient_id')
+            ->leftJoin('patient_mc', 'patients.id', '=', 'patient_mc.patient_id')
             ->leftJoin('patient_mc_post_registrations', 'patient_mc.id', '=', 'patient_mc_post_registrations.patient_mc_id')
             ->join('users', 'patient_death_records.user_id', '=', 'users.id')
             ->tap(function ($query) use ($request) {
-                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patient_death_records.facility_code', 'patient_death_records.patient_id');
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             });
     }
 }
