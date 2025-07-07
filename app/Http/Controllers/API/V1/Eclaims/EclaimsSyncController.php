@@ -61,7 +61,7 @@ class EclaimsSyncController extends Controller
             return response()->json(['message' => 'No Cipher Key found for this facility'], 404);
         }
 
-        $cipherKey = $data->cipher_key;
+        return $cipherKey = $data->cipher_key;
         if($result->status() == 200) {
             if($hash != null) {
                 $result = json_decode($result);
