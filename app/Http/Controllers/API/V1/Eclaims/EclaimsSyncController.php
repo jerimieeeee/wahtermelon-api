@@ -105,7 +105,7 @@ class EclaimsSyncController extends Controller
                 $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
             }
 
-            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
+            // $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
 
             $response = Http::withHeaders([
                 'accreditationNo' => $data->accreditation_number,
