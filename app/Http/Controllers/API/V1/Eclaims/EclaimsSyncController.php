@@ -231,12 +231,12 @@ class EclaimsSyncController extends Controller
         if($request->program_code) {
             $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
             if($request->program_code == 'hf') {
-                $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
+                return $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
             } else {
-                $data = PhilhealthCredential::where('program_code', $programCode)->first();
+                return $data = PhilhealthCredential::where('program_code', $programCode)->first();
             }
         } else {
-            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
+            return $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
         }
     }
 
