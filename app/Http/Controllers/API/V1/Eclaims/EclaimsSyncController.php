@@ -39,7 +39,7 @@ class EclaimsSyncController extends Controller
     }
 
     public function getPhilhealthAccreditation($request) {
-        if($request->program_code) {
+        if($request->program_code || $request->program_code != 'hf') {
             $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
             $data = PhilhealthCredential::where('program_code', $programCode)->first();
         } else {
@@ -49,7 +49,7 @@ class EclaimsSyncController extends Controller
 
     public function handleReponse($request, $result, $service, $hash = null)
     {
-        if($request->program_code) {
+        if($request->program_code && $request->program_code != 'hf') {
             $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
             $data = PhilhealthCredential::where('program_code', $programCode)->first();
         } else {
@@ -97,7 +97,7 @@ class EclaimsSyncController extends Controller
     public function GetToken($request,  SoapService $service)
     {
         try {
-            if($request->program_code) {
+            if($request->program_code || $request->program_code != 'hf') {
                 $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
                 $data = PhilhealthCredential::where('program_code', $programCode)->first();
             } else {
@@ -245,11 +245,11 @@ class EclaimsSyncController extends Controller
 
     private function getCipherKey($request)
     {
-        if($request->program_code == 'hf' || !$request->program_code) {
-            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
-        } else {
+        if($request->program_code || $request->program_code != 'hf') {
             $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
             $data = PhilhealthCredential::where('program_code', $programCode)->first();
+        } else {
+            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
         }
 
         if($data == null) {
