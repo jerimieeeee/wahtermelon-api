@@ -40,15 +40,23 @@ class EclaimsSyncController extends Controller
 
     public function getPhilhealthAccreditation($request) {
         if($request->program_code) {
-            $data = PhilhealthCredential::where('program_code', $request->program_code)->first();
+            $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
+            $data = PhilhealthCredential::where('program_code', $programCode)->first();
         } else {
-            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
         }
     }
 
-    public function handleReponse($result, $service, $hash = null)
+    public function handleReponse($request, $result, $service, $hash = null)
     {
-        $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+        if($request->program_code) {
+            $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
+            $data = PhilhealthCredential::where('program_code', $programCode)->first();
+        } else {
+            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
+        }
+
+        // $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
         if($data == null) {
             return response()->json(['message' => 'No Cipher Key found for this facility'], 404);
         }
@@ -89,7 +97,7 @@ class EclaimsSyncController extends Controller
     public function GetToken(SoapService $service)
     {
         try {
-            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
 
             $response = Http::withHeaders([
                 'accreditationNo' => $data->accreditation_number,
@@ -211,7 +219,7 @@ class EclaimsSyncController extends Controller
         $payloadData = json_decode($service->encryptData($xml_final, $cipherKey));
 
         $result = $this->postServiceMethod('validateeSOA', $payloadData, $service);
-        $response = $this->handleReponse($result, $service);
+        $response = $this->handleReponse($request, $result, $service);
         $json_encoded = json_encode($response);
 
         if( $json_encoded ) {
@@ -230,7 +238,7 @@ class EclaimsSyncController extends Controller
     private function getCipherKey($request)
     {
         if($request->program_code == 'hf' || !$request->program_code) {
-            $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
+            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
         } else {
             $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
             $data = PhilhealthCredential::where('program_code', $programCode)->first();
@@ -302,7 +310,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('validateCF5', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function eClaimsUpload(Request $request, SoapService $service)
@@ -315,7 +323,7 @@ class EclaimsSyncController extends Controller
         $payloadData = json_decode($request->encryptedXml);
 
         $result = $this->postServiceMethod('uploadeClaims', $payloadData, $service);
-        return $this->handleReponse($result, $service, $payloadData->hash);
+        return $this->handleReponse($request, $result, $service, $payloadData->hash);
     }
 
     public function SearchCaseRate(Request $request, SoapService $service)
@@ -330,7 +338,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('searchCaseRates', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function addRequiredDocument(Request $request, SoapService $service)
@@ -343,7 +351,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('addRequiredDocument', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function eclaimsFileCheck(Request $request, SoapService $service)
@@ -359,7 +367,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('eClaimsFileCheck', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function GetClaimStatus(Request $request, SoapService $service)
@@ -371,7 +379,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->getServiceMethod('getClaimStatus', $params, $service);
-        return $this->handleReponse($result, $service, '1');
+        return $this->handleReponse($request, $result, $service, '1');
     }
 
     public function GetDoctorPAN(Request $request, SoapService $service)
@@ -391,7 +399,7 @@ class EclaimsSyncController extends Controller
         $payloadData = json_decode($service->encryptData($jsonParams, $cipherKey));
 
         $result = $this->postServiceMethod('getDoctorPAN', $payloadData, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function GetMemberPIN(Request $request, SoapService $service)
@@ -411,7 +419,7 @@ class EclaimsSyncController extends Controller
         $payloadData = json_decode($service->encryptData($jsonParams, $cipherKey));
 
         $result = $this->postServiceMethod('getMemberPIN', $payloadData, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function getUploadedClaimsMap(Request $request, SoapService $service)
@@ -428,7 +436,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->getServiceMethod('getUploadedClaimsMap', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function GetVoucherDetails(Request $request, SoapService $service)
@@ -443,7 +451,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->getServiceMethod('getVoucherDetails', $params, $service);
-        return $this->handleReponse($result, $service, '1');
+        return $this->handleReponse($request, $result, $service, '1');
     }
 
     public function SearchEmployer(Request $request, SoapService $service)
@@ -456,7 +464,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('searchEmployer', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function getDBServerDateTime(Request $request, SoapService $service)
@@ -466,7 +474,7 @@ class EclaimsSyncController extends Controller
         $params = [];
 
         $result = $this->postServiceMethod('getDBServerDateTime', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function getServerDateTime(Request $request, SoapService $service)
@@ -476,7 +484,7 @@ class EclaimsSyncController extends Controller
         $params = [];
 
         $result = $this->postServiceMethod('getServerDateTime', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function getServerVersion(Request $request, SoapService $service)
@@ -485,7 +493,7 @@ class EclaimsSyncController extends Controller
         $params = [];
 
         $result = $this->postServiceMethod('getServerVersion', $params, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function isClaimEligible(Request $request, SoapService $service)
@@ -533,7 +541,7 @@ class EclaimsSyncController extends Controller
         $payloadData = json_decode($service->encryptData($jsonParams, $cipherKey));
 
         $result = $this->postServiceMethod('isClaimEligible', $payloadData, $service);
-        return $this->handleReponse($result, $service);
+        return $this->handleReponse($request, $result, $service);
     }
 
     public function generatePbef(Request $request, SoapService $service)
@@ -551,7 +559,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('generatePBEFPDF', $params, $service);
-        return ['result' => $this->handleReponse($result, $service)];
+        return ['result' => $this->handleReponse($request, $result, $service)];
     }
 
     public function isDoctorAccredited(Request $request, SoapService $service)
@@ -564,7 +572,7 @@ class EclaimsSyncController extends Controller
         ];
 
         $result = $this->postServiceMethod('isDoctorAccredited', $params, $service);
-        return ['result' => $this->handleReponse($result, $service)];
+        return ['result' => $this->handleReponse($request, $result, $service)];
     }
 
     private function showErrorMessage($e)
