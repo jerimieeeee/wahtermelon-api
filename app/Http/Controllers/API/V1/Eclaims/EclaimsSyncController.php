@@ -39,22 +39,12 @@ class EclaimsSyncController extends Controller
     }
 
     public function getPhilhealthAccreditation($request) {
-        if($request->program_code || $request->program_code != 'hf') {
-            $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
-            $data = PhilhealthCredential::where('program_code', $programCode)->first();
-        } else {
-            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
-        }
+        $data = $this->getCredentials($request);
     }
 
     public function handleReponse($request, $result, $service, $hash = null)
     {
-        if($request->program_code && $request->program_code != 'hf') {
-            $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
-            $data = PhilhealthCredential::where('program_code', $programCode)->first();
-        } else {
-            $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
-        }
+        $data = $this->getCredentials($request);
 
         // $data = PhilhealthCredential::whereIn('program_code', ['ab', 'mc', 'cc', 'fp', 'tb', 'hf', 'cv', 'ml'])->first();
         if($data == null) {
@@ -97,13 +87,7 @@ class EclaimsSyncController extends Controller
     public function GetToken($request,  SoapService $service)
     {
         try {
-            if($request->program_code || $request->program_code != 'hf') {
-                $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
-                $data = PhilhealthCredential::where('program_code', $programCode)->first();
-            } else {
-                // Default to a program code that is not 'kp'
-                $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
-            }
+            $data = $this->getCredentials($request);
 
             // $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
 
@@ -243,14 +227,22 @@ class EclaimsSyncController extends Controller
         }
     }
 
-    private function getCipherKey($request)
-    {
-        if($request->program_code || $request->program_code != 'hf') {
+    private function getCredentials($request){
+        if($request->program_code) {
             $programCode = $request->program_code == 'cc' || $request->program_code == 'fp' ? 'mc' : $request->program_code;
-            $data = PhilhealthCredential::where('program_code', $programCode)->first();
+            if($request->program_code == 'hf') {
+                $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
+            } else {
+                $data = PhilhealthCredential::where('program_code', $programCode)->first();
+            }
         } else {
             $data = PhilhealthCredential::where('program_code', '!=', 'kp')->first();
         }
+    }
+
+    private function getCipherKey($request)
+    {
+        $data = $this->getCredentials($request);
 
         if($data == null) {
             return response()->json(['message' => 'No Cipher Key found for this facility'], 404);
