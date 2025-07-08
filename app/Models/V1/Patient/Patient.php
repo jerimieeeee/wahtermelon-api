@@ -7,12 +7,13 @@ use App\Models\V1\Childcare\ConsultCcdevService;
 use App\Models\V1\Consultation\Consult;
 use App\Models\V1\Consultation\ConsultNotes;
 use App\Models\V1\Consultation\ConsultNotesComplaint;
-use App\Models\V1\Consultation\ConsultNotesFinalDx;
-use App\Models\V1\Consultation\ConsultNotesInitialDx;
 use App\Models\V1\Consultation\ConsultNotesPe;
 use App\Models\V1\Household\HouseholdFolder;
 use App\Models\V1\Household\HouseholdMember;
 use App\Models\V1\Laboratory\ConsultLaboratory;
+use App\Models\V1\Libraries\LibEducation;
+use App\Models\V1\Libraries\LibGenderIdentity;
+use App\Models\V1\Libraries\LibOccupation;
 use App\Models\V1\Libraries\LibPwdType;
 use App\Models\V1\Libraries\LibReligion;
 use App\Models\V1\Libraries\LibSuffixName;
@@ -256,8 +257,30 @@ class Patient extends Model
                         'patient_respiratory_rate',
                         'vitals_date'
             )
+            ->latest()
             ->groupBy('vitals_date')
             ->orderBy('vitals_date');
+    }
+
+    public function vitalsAsrh()
+    {
+        return $this->hasOne(PatientVitals::class)
+            ->select(
+                'patient_vitals.patient_id',
+                'vitals_date',
+                'patient_height',
+                'patient_weight',
+                'patient_bmi',
+                'patient_bmi_class',
+                'bp_systolic',
+                'bp_diastolic',
+                'patient_heart_rate'
+            )
+            ->join('consult_asrh_rapids', function ($join) {
+                $join->on(DB::raw('patient_vitals.patient_id'), '=', DB::raw('consult_asrh_rapids.patient_id'));
+                $join->on(DB::raw("DATE_FORMAT(patient_vitals.vitals_date, '%Y-%m-%d')"), '=', DB::raw("DATE_FORMAT(consult_asrh_rapids.assessment_date, '%Y-%m-%d')"));
+            })
+            ->orderBy('vitals_date', 'DESC');
     }
 
     public function consults()
@@ -451,5 +474,20 @@ class Patient extends Model
     public function consultpe()
     {
         return $this->hasMany(ConsultNotes::class, 'patient_id', 'id');
+    }
+
+    public function genderIdentity()
+    {
+        return $this->belongsTo(LibGenderIdentity::class, 'lib_gender_identity_code', 'code');
+    }
+
+    public function education()
+    {
+        return $this->belongsTo(LibEducation::class, 'education_code', 'code');
+    }
+
+    public function occupation()
+    {
+        return $this->belongsTo(LibOccupation::class, 'occupation_code', 'code');
     }
 }
