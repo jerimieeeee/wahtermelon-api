@@ -574,6 +574,12 @@ Route::prefix('v1/libraries')->group(function () {
     Route::get('mortality-death-type', [\App\Http\Controllers\API\V1\Libraries\LibMortalityDeathTypeController::class, 'index'])->name('mortality-death-place.index');
     Route::get('mortality-cause', [\App\Http\Controllers\API\V1\Libraries\LibMortalityCauseController::class, 'index'])->name('mortality-cause.index');
 
+    // Referral
+    Route::get('referral-category', [\App\Http\Controllers\API\V1\Libraries\LibReferralCategoryController::class, 'index'])->name('referral-category.index');
+    Route::get('referral-reason', [\App\Http\Controllers\API\V1\Libraries\LibReferralReasonController::class, 'index'])->name('referral-reason.index');
+    Route::get('referral-refusal', [\App\Http\Controllers\API\V1\Libraries\LibReferralRefusalController::class, 'index'])->name('referral-refusal.index');
+    Route::get('referral-uncoordinated', [\App\Http\Controllers\API\V1\Libraries\LibReferralUncoordinatedController::class, 'index'])->name('referral-uncoordinated.index');
+
     //Adolescent
     Route::get('rapid-questionnaire', [\App\Http\Controllers\API\V1\Libraries\LibRapidQuestionnaireController::class, 'index'])->name('repid-questionnaire.index');
     Route::get('rapid-questionnaire/{rapidQuestionnaire}', [\App\Http\Controllers\API\V1\Libraries\LibRapidQuestionnaireController::class, 'show'])->name('repid-questionnaire.show');
@@ -601,4 +607,8 @@ Route::prefix('v1/libraries')->group(function () {
 
     Route::get('living-arrangement', [\App\Http\Controllers\API\V1\Libraries\LibAsrhLivingArrangementTypeController::class, 'index'])->name('living-arrangement.index');
     Route::get('living-arrangement/{livingArrangementType}', [\App\Http\Controllers\API\V1\Libraries\LibAsrhLivingArrangementTypeController::class, 'show'])->name('living-arrangement.show');
+
+    // LIB ITEM CLAIMS
+    Route::get('item-claims', [\App\Http\Controllers\API\V1\Libraries\LibItemClaimController::class, 'index'])->name('item-claims.index');
+    Route::get('item-claims/{itemClaim}', [\App\Http\Controllers\API\V1\Libraries\LibItemClaimController::class, 'show'])->name('item-claims.show');
 });

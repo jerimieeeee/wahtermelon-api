@@ -226,6 +226,14 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::post('feedback', 'store');
             });
+        Route::controller(\App\Http\Controllers\API\V1\Consultation\ConsultItemSupplyController::class)
+            ->middleware('auth:api')
+            ->group(function () {
+                Route::get('item-supplies', 'index');
+                Route::post('item-supplies', 'store');
+                // Route::destroy('item-supplies', 'store');
+                Route::delete('item-supplies/{itemSupplies}', 'destroy');
+            });
     });
 
     //Maternal Care APIs
@@ -1053,6 +1061,7 @@ Route::prefix('v1')->group(function () {
             ->group(function () {
                 Route::get('schedule', 'index');
                 Route::post('schedule', 'store');
+                Route::put('schedule/{appointment}', 'update');
             });
     });
 
@@ -1297,6 +1306,7 @@ Route::prefix('v1')->group(function () {
         Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsSyncController::class)
             ->middleware(('auth:api'))
             ->group(function () {
+                Route::post('get-token', 'GetToken');
                 Route::post('check-ws', 'checkWS');
                 Route::post('case-rate', 'SearchCaseRate');
                 Route::post('get-member-pin', 'GetMemberPIN');
@@ -1310,6 +1320,8 @@ Route::prefix('v1')->group(function () {
                 Route::post('upload-claim', 'eClaimsUpload');
                 Route::post('get-claims-map', 'getUploadedClaimsMap');
                 Route::post('add-required-docs', 'addRequiredDocument');
+                Route::post('generate-pbef', 'generatePbef');
+                Route::post('validate-esoa', 'ValidateEsoa');
             });
         Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsCaserateListController::class)
             ->middleware(('auth:api'))
@@ -1331,6 +1343,10 @@ Route::prefix('v1')->group(function () {
                 Route::post('eclaims-upload', 'store');
                 Route::post('create-enc-xml', 'createEncXml');
                 Route::post('create-required-xml', 'createRequiredXml');
+                Route::post('export-xml', 'exportXML');
+                Route::post('import-xml', 'importXML');
+
+
             });
         Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsUploadDocumentController::class)
             ->middleware(('auth:api'))
@@ -1354,6 +1370,14 @@ Route::prefix('v1')->group(function () {
                 Route::get('eclaims-rth-doc', 'index');
                 Route::post('eclaims-rth-doc', 'store');
                 Route::delete('eclaims-rth-doc/{eclaimsDoc}', 'destroy');
+            });
+
+        Route::controller(\App\Http\Controllers\API\V1\Eclaims\EclaimsEsoaController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('eclaims-esoa', 'index');
+                Route::post('eclaims-esoa', 'store');
+                Route::put('eclaims-esoa/{eclaimsEsoa}', 'update');
             });
     });
 
@@ -1529,6 +1553,28 @@ Route::prefix('v1')->group(function () {
                 Route::post('service', 'store');
                 Route::get('service/{patientService}', 'show');
                 Route::put('service/{patientService}', 'update');
+            });
+    });
+
+    // Item List
+    Route::prefix('item-lists')->group(function () {
+        Route::controller(App\Http\Controllers\API\V1\ItemList\ItemListController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('item-list', 'index');
+                Route::post('item-list', 'store');
+                Route::delete('item-list/{itemList}', 'destroy');
+            });
+    });
+
+    // Mental Health
+    Route::prefix('mental-health')->group(function () {
+        Route::controller(App\Http\Controllers\API\V1\MentalHealth\PatientMhController::class)
+            ->middleware(('auth:api'))
+            ->group(function () {
+                Route::get('records', 'index');
+                Route::post('records', 'store');
+                Route::delete('records/{mentalHealth}', 'destroy');
             });
     });
 

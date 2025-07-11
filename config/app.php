@@ -62,6 +62,8 @@ return [
 
     'konsulta_url' => env('APP_KONSULTA_URL', 'https://ecstest.philhealth.gov.ph/KONSULTA/SOAP?wsdl'),
 
+    'eclaims_url' => env('APP_ECLAIMS_URL', 'https://ecstest.philhealth.gov.ph/PHIC/Claims3.0'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

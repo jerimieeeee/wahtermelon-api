@@ -42,6 +42,7 @@ class ConsultResource extends JsonResource
             'consultToothCondition' => $this->whenLoaded('consultToothCondition'),
             'latestToothCondition' => $this->whenLoaded('latestToothCondition'),
             'dentalOralHealthCondition' => $this->whenLoaded('dentalOralHealthCondition'),
+            'consultItems' => $this->whenLoaded('consultItems'),
             'is_pregnant' => $this->is_pregnant,
             'consult_done' => $this->consult_done,
             'pt_group' => $this->pt_group,

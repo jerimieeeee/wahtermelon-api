@@ -38,6 +38,16 @@ class AppointmentRequest extends FormRequest
                 'exists:facilities,code',
             ],
             'referral_reason' => 'nullable',
+
+            'program_id' => 'nullable',
+            'program_code' => 'nullable',
+            'referral_category_id' => 'nullable|exists:lib_referral_categories,code',
+            'referral_reason_id' => 'nullable|exists:lib_referral_reasons,id',
+            'outcome_date' => 'nullable|date|date_format:Y-m-d',
+            'referral_refusal_id' => 'nullable|exists:lib_referral_refusals,id',
+            'refusal_others' => 'nullable',
+            'referral_uncoordinated_id' => 'nullable|exists:lib_referral_uncoordinateds,id',
+            'uncoordinated_others' => 'nullable',
         ];
     }
 

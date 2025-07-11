@@ -153,7 +153,7 @@ class SoapService
         return XML2JSON($decryptedData);
     }*/
 
-    private function decryptResponse($encryptedOutput)
+    public function decryptResponse($encryptedOutput, $ck = null)
     {
         // Check if the output is a SOAP fault
         if ($encryptedOutput instanceof SoapFault) {
@@ -186,7 +186,15 @@ class SoapService
         }
 
         // Extract the encrypted return value
-        $encryptedReturn = property_exists($encryptedOutput, 'return') ? $encryptedOutput->return : $encryptedOutput;
+        // If CK is not set which means this is from Konsulta then use the default
+        if(! isset($ck))
+        {
+            $encryptedReturn = property_exists($encryptedOutput, 'return') ? $encryptedOutput->return : $encryptedOutput;
+        }
+        else
+        {
+            $encryptedReturn = $encryptedOutput->body();
+        }
 
         // Check if the return value is JSON
         if (! isJson($encryptedReturn)) {
@@ -210,7 +218,8 @@ class SoapService
         $jsonOutput = json_decode($encryptedReturn);
 
         // Get the cipher key based on the context
-        $cipher_key = isset($encryptedOutput->return) ? auth()->user()->konsultaCredential->cipher_key : PhilhealthCredential::whereProgramCode(request()->program_code)->first()->cipher_key;
+        // UPDATE ELSE condition to use $ck from previous code: PhilhealthCredential::whereProgramCode(request()->program_code)->first()->cipher_key
+        $cipher_key = isset($encryptedOutput->return) ? auth()->user()->konsultaCredential->cipher_key : $ck;
 
         // Create an instance of the decryptor
         $decryptor = new PhilHealthEClaimsEncryptor();
@@ -236,7 +245,8 @@ class SoapService
 
     private function handleDecryption($jsonOutput, $decryptor, $cipher_key, $encryptedOutput)
     {
-        if (! isset($jsonOutput->hash)) {
+        // Additional condition to check for $jsonOutput->result which is the body from the eclaims API
+        if (! isset($jsonOutput->hash) && ! isset($jsonOutput->result->hash)) {
             if (isset($jsonOutput->encryptedxmlerrors)) {
                 $decryptedData = $decryptor->decryptPayloadDataToXml(json_encode($jsonOutput->encryptedxmlerrors), $cipher_key);
                 return json_decode($decryptedData);
@@ -251,8 +261,11 @@ class SoapService
             return $jsonOutput;
         }
 
-        $decryptedData = $decryptor->decryptPayloadDataToXml($encryptedOutput->return, $cipher_key);
-        return XML2JSON($decryptedData);
+        // $value_to_decrypt will use $encryptedOutput->body() so decryptPayloadDataToXml can parse value from eclaims API
+        $value_to_decrypt = isset($encryptedOutput->return) ? $encryptedOutput->return : $encryptedOutput->body();
+        $decryptedData = $decryptor->decryptPayloadDataToXml($value_to_decrypt, $cipher_key);
+
+        return isset($encryptedOutput->return) ? XML2JSON($decryptedData) : $decryptedData;
     }
 
     public function encryptData($data, $cipher_key = null, $mimeType = null)

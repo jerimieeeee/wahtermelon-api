@@ -22,7 +22,7 @@ class EclaimsUploadDocumentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'doc' => 'required|mimes:pdf',
+            'doc' => 'required',
             'patient_id' => 'required|exists:patients,id',
             'pHospitalTransmittalNo' => 'required|exists:eclaims_uploads,pHospitalTransmittalNo',
             'doc_type_code' => 'required|exists:lib_eclaims_doc_types,code',
