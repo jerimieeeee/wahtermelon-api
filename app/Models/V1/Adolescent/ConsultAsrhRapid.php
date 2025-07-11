@@ -102,25 +102,6 @@ class ConsultAsrhRapid extends Model
         return $this->belongsTo(LibAsrhClientType::class, 'lib_asrh_client_type_code', 'code');
     }
 
-    public function vitalsAsrh()
-    {
-        return $this->hasOne(PatientVitals::class, 'patient_id', 'patient_id')
-            ->select([
-                'vitals_date',
-                'patient_height',
-                'patient_weight',
-                'patient_bmi',
-                'patient_bmi_class',
-                'bp_systolic',
-                'bp_diastolic',
-                'patient_heart_rate'
-            ])
-//            ->whereRaw("DATE(vitals_date) = ?", [
-//                $this->assessment_date?->format('Y-m-d')
-//            ])
-            ->orderBy('vitals_date', 'desc');
-    }
-
     public function answersQuestion3()
     {
         return $this->hasOne(ConsultAsrhRapidAnswer::class)
