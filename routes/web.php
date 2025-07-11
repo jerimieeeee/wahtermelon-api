@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,3 +17,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/logo-image/{path}', function ($path) {
+    $filePath = storage_path('app/public/logos/' . $path);
+
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+
+    return Response::file($filePath, [
+        'Access-Control-Allow-Origin' => '*', // Or specify your frontend URL
+        'Content-Type' => mime_content_type($filePath),
+    ]);
+})->where('path', '.*');
