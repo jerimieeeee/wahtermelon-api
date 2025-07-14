@@ -161,7 +161,7 @@ class EclaimsUploadController extends Controller
             // $fragment->appendXML($eClaimsXMLDocs);
 
             // $xml->getElementsByTagName('DOCUMENTS')->item(0)->appendChild($fragment);
-            //$creds->cipher_key
+            $ck = $creds->cipher_key;
             $result = '';
             foreach ($xml->childNodes as $node) {
                 $result .= $xml->saveXML($node)."\n";
@@ -169,7 +169,7 @@ class EclaimsUploadController extends Controller
 
             //gettype($xml);
 
-            $encryptedXml = $service->encryptData($eClaimsXMLDocs, 'PHilheaLthDuMmyZ04073');
+            $encryptedXml = $service->encryptData($eClaimsXMLDocs, $ck);
 
             $path = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$request->pHospitalTransmittalNo.'-required.xml';
             Storage::disk('spaces')->put($path.'.enc', $encryptedXml, ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
