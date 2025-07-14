@@ -24,7 +24,7 @@ class AdolescentMasterlisttResource extends JsonResource
             'age' => ! empty($this->patient->birthdate) ? Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->y.' Year(s), '.Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->m.' Month(s), '.Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->d.' Day(s)' : '',
             'gender' => $this->patient->gender,
             'gender_identity' => $this->patient->genderIdentity->desc ?? null,
-            'birthdate' => $this->patient->birthdate->format('Y/m/d'),
+            'birthdate' => $this->patient->birthdate->format('m/d/Y'),
             'living_arrangement' => $this->livingArrangementType->desc ?? null,
             'area_of_residence' => $this->patient->householdFolder->barangay->name,
             'mobile_number' => $this->patient->mobile_number,
@@ -48,10 +48,10 @@ class AdolescentMasterlisttResource extends JsonResource
                 : 'NO',
             'menarche' => $this->patient->menstrualHistory->menarche ?? null,
             'interval_of_menses' => $this->patient->menstrualHistory->cycle ?? null,
-            'lmp' => $this->patient?->patientMcLatest?->preRegister?->lmp_date?->format('Y/m/d'),
-            'age_of_gestation' => ! empty($this->patient->menstrualHistory->lmp)
+            'lmp' => $this->patient?->patientMcLatest?->preRegister?->lmp_date?->format('m/d/Y'),
+            'age_of_gestation' => ! empty($this->patient?->patientMcLatest?->preRegister?->lmp_date)
                 ? (function () {
-                    $lmp = Carbon::parse($this->patient->menstrualHistory->lmp);
+                    $lmp = Carbon::parse($this->patient?->patientMcLatest?->preRegister?->lmp_date);
                     $assessmentDate = Carbon::parse($this->assessment_date ?? now());
                     $totalDays = $lmp->diffInDays($assessmentDate);
                     $weeks = intdiv($totalDays, 7);
@@ -59,7 +59,7 @@ class AdolescentMasterlisttResource extends JsonResource
                     return "$weeks Week(s) and $days Day(s)";
                 })()
                 : '',
-            'gravidity_parity' => $this->patient->pregnancyHistory ?? null,
+            'gravida_parity' => $this->patient?->patientMcLatest?->preRegister?->initial_gravidity. '|' .$this->patient?->patientMcLatest?->preRegister?->initial_parity,
             'height' => $this->patient->vitalsAsrh->patient_height ?? null,
             'weight' => $this->patient->vitalsAsrh->patient_weight ?? null,
             'bmi' => $this->patient->vitalsAsrh->patient_bmi ?? null,

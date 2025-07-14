@@ -2,11 +2,7 @@
 
 namespace App\Services\Adolescent;
 
-use App\Http\Resources\API\V1\Reports\DailyServiceConsultationReportResource;
-use App\Models\V1\Adolescent\ConsultAsrhRapid;
-use App\Models\V1\Consultation\Consult;
 use Illuminate\Support\Facades\DB;
-use Spatie\QueryBuilder\QueryBuilder;
 use App\Services\ReportFilter\CategoryFilterService;
 
 class AdolescentReportService
@@ -318,44 +314,44 @@ class AdolescentReportService
                                 ELSE NULL
                             END
                         ) AS 'female_15_to_19_mental_concerns',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_10_to_14_accident',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_15_to_19_accident',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_10_to_14_accident',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_15_to_19_accident',
                         COUNT(
@@ -703,9 +699,8 @@ class AdolescentReportService
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
-            ->join('consults', 'patients.id', '=', 'consults.patient_id')
-            ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
-            ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
+            ->leftJoin('consults', 'patients.id', '=', 'consults.patient_id')
+            ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
             ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
     }

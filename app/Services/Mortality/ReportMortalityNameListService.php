@@ -42,19 +42,22 @@ class ReportMortalityNameListService
 
     public function get_report_namelist($request)
     {
-        return DB::table('patient_death_records')
+        return DB::table('patients')
             ->selectRaw("
-                        patient_death_records.patient_id AS patient_id,
+                        patients.id AS patient_id,
                         CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
                         patients.last_name,
                         patients.first_name,
                         patients.middle_name,
                         patients.birthdate
                         ")
-            ->join('patients', 'patient_death_records.patient_id', '=', 'patients.id')
-            ->leftJoin('patient_mc', 'patient_death_records.patient_id', '=', 'patient_mc.patient_id')
+            ->leftJoin('patient_death_records', 'patients.id', '=', 'patient_death_records.patient_id')
+            ->leftJoin('patient_mc', 'patients.id', '=', 'patient_mc.patient_id')
             ->leftJoin('patient_mc_post_registrations', 'patient_mc.id', '=', 'patient_mc_post_registrations.patient_mc_id')
-            ->join('users', 'patient_death_records.user_id', '=', 'users.id')
+            ->join('users', 'patients.user_id', '=', 'users.id')
+            ->tap(function ($query) use ($request) {
+                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
+            })
             //male_total_deaths
             ->when($request->params == 'male_total_deaths', function ($query) use ($request) {
                 $query->where('patients.gender', 'M')
@@ -262,9 +265,6 @@ class ReportMortalityNameListService
                 $query->whereIn('outcome_code', ['LSCSF', 'LSCSM', 'NDSF', 'NSDM'])
                     ->whereRaw("TIMESTAMPDIFF(MONTH, patients.birthdate, date_of_death) BETWEEN 15 AND 19")
                     ->whereBetween(DB::raw('DATE(delivery_date)'), [$request->start_date, $request->end_date]);
-            })
-            ->tap(function ($query) use ($request) {
-                $this->categoryFilterService->applyCategoryFilter($query, $request, 'patient_death_records.facility_code', 'patient_death_records.patient_id');
             });
     }
 }
