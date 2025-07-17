@@ -3,6 +3,7 @@
 namespace App\Http\Requests\API\V1\Eclaims;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class EclaimsXmlRequest extends FormRequest
 {
@@ -59,10 +60,26 @@ class EclaimsXmlRequest extends FormRequest
             'pABPOthers' => 'required_if:program_desc,ab',
             'pABPSpecify' => 'nullable',
             //CHILD CARE
-            'pEssentialNewbornCare' => 'required_if:program_desc,cc',
+            'pEssentialNewbornCare' => [
+                'nullable',
+                Rule::requiredIf(fn () => $this->program_desc === 'cc' && $this->code === '99460'),
+            ],
+            'pNewbornHearingScreeningTest' => [
+                'nullable',
+                Rule::requiredIf(fn () => $this->program_desc === 'cc' && $this->code === '99460'),
+            ],
+            'pNewbornScreeningTest' => [
+                'nullable',
+                Rule::requiredIf(fn () => $this->program_desc === 'cc' && $this->code === '99460'),
+            ],
+            'pFilterCardNo' => [
+                'nullable',
+                Rule::requiredIf(fn () => $this->program_desc === 'cc' && $this->code === '99460'),
+            ],
+            /* 'pEssentialNewbornCare' => 'nullable',
             'pNewbornHearingScreeningTest' => 'required_if:program_desc,cc',
             'pNewbornScreeningTest' => 'required_if:program_desc,cc',
-            'pFilterCardNo' => 'required_if:program_desc,cc',
+            'pFilterCardNo' => 'required_if:program_desc,cc', */
             //MATERNAL CARE
             'pCheckUpDate1' => 'required_if:program_desc,mc',
             'pCheckUpDate2' => 'required_if:program_desc,mc',

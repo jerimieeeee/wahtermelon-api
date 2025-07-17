@@ -172,7 +172,10 @@ class EclaimsXmlService
         }
 
         if ($request->program_desc === 'cc') {
-            $special = $this->ncp($request);
+            if ($request->code === '99460') {
+                $special = $this->ncp($request);
+            }
+            // $special = $this->ncp($request);
         }
 
         if($request->program_desc === 'mc') {
