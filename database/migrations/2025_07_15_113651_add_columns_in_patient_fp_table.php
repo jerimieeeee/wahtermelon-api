@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -18,6 +19,8 @@ return new class extends Migration
                 ->cascadeOnUpdate();
             $table->decimal('average_monthly_income', 12, 2)->nullable(1)->change();
         });
+
+        Artisan::call('average:salary-update');
     }
 
     /**
