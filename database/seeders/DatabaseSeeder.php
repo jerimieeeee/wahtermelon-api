@@ -220,6 +220,7 @@ class DatabaseSeeder extends Seeder
             LibAsrhConsentTypeSeeder::class,
             LibGenderIdentitySeeder::class,
             LibAsrhLivingArrangementTypeSeeder::class,
+            LibSalaryBracketSeeder::class,
         ]);
     }
 }
