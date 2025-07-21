@@ -25,6 +25,8 @@ class PatientFpResource extends JsonResource
             'no_of_living_children_actual' => $this->no_of_living_children_actual,
             'birth_interval_desired' => $this->birth_interval_desired,
             'average_monthly_income' => $this->average_monthly_income,
+            'lib_salary_bracket_id' => $this->when(! $this->relationLoaded('libSalaryBracket'), $this->lib_salary_bracket_id),
+            'lib_salary_bracket' => $this->whenLoaded('libSalaryBracket'),
             'pe_remarks' => $this->pe_remarks,
             'history' => $this->whenLoaded('fpHistory'),
             'physical_exam' => $this->whenLoaded('fpPhysicalExam'),
