@@ -1592,4 +1592,14 @@ Route::prefix('v1')->group(function () {
             });
     });
 
+    //Fhsis2025
+    Route::prefix('fhsis-2025')->group(function () {
+        Route::prefix('morbidity')->group(function () {
+            Route::controller(App\Http\Controllers\API\V1\Reports\Fhsis2025\Morbidity\MorbidityReport2025Controller::class)
+                ->middleware(('auth:api'))
+                ->group(function () {
+                    Route::get('m2', 'index');
+                });
+        });
+    });
 });
