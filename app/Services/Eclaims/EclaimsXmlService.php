@@ -156,6 +156,11 @@ class EclaimsXmlService
                 '_attributes' => [
                     'pDischargeDiagnosis' => $request->discharge_dx,
                 ],
+                'ICDCODE' => [
+                    '_attributes' => [
+                        'pICDCode' => $request->icd10_code,
+                    ],
+                ],
                 'RVSCODES' => [
                     '_attributes' => [
                         'pRelatedProcedure' => $request->description,
