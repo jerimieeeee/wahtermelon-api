@@ -252,6 +252,10 @@ class EclaimsUploadController extends Controller
                     ->where('required', 'N')
                     ->get();
 
+        $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
+                ->where('program_code', ($request->program_desc == 'cc' || $request->program_desc == 'fp' ? 'mc' : $request->program_desc))
+                ->first();
+
         // return [$documents];
         $encryptedXmlPath = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$request->pHospitalTransmittalNo.'.xml.enc';
         $encryptedXmlFile = Storage::disk('spaces')->get($encryptedXmlPath);
@@ -265,8 +269,8 @@ class EclaimsUploadController extends Controller
                 $encryptedXmlFile // updated body
             )
         );
-
-        $decryptedXml = $service->decryptResponse($encryptedXmlFile, 'PHilheaLthDuMmyZ04073');
+        $ck = $creds->cipher_key;
+        $decryptedXml = $service->decryptResponse($encryptedXmlFile, $ck);
         $eclaimsOfflineDocs = "";
 
         foreach ($documents as $key => $value) {
