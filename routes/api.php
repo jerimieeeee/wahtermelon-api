@@ -1600,6 +1600,11 @@ Route::prefix('v1')->group(function () {
                 ->group(function () {
                     Route::get('m2', 'index');
                 });
+            Route::controller(App\Http\Controllers\API\V1\Reports\Fhsis2025\Morbidity\MorbidityReportNameList2025Controller::class)
+                ->middleware(('auth:api'))
+                ->group(function () {
+                    Route::get('name-list', 'index');
+                });
         });
     });
 });
