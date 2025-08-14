@@ -589,17 +589,24 @@ class MorbidityReportNameListService
 
         return DB::table('patients')
             ->selectRaw("
+            patients.id AS patient_id,
             CONCAT(patients.last_name, ',', ' ', patients.first_name) AS name,
             patients.birthdate,
             consults.consult_date,
             consult_notes_final_dxes.icd10_code,
             lib_icd10s.icd10_desc
         ")
-        ->join('consults', 'patients.id', '=', 'consults.id')
+        ->from('consults')
         ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
         ->join('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
         ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
-        ->join('users', 'consults.user_id', '=', 'users.id')
+        ->join('patients', 'consults.patient_id', '=', 'patients.id')
+        ->tap(function ($query) use ($request) {
+            $this->categoryFilterService->applyCategoryFilter($query, $request, 'consults.facility_code', 'consults.patient_id');
+        })
+        ->where('consults.pt_group', 'cn')
+        ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
+        ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
         ->when($request->gender == 'M', function ($q) use ($request) {
             $q->when($request->date_type == 'days', function ($q) use ($request) {
                 $q->whereBetween(DB::raw('TIMESTAMPDIFF(DAY, patients.birthdate, consults.consult_date)'), $request->age);
@@ -635,7 +642,6 @@ class MorbidityReportNameListService
                     $q->where(DB::raw('TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date)'), '>=', 60);
                 });
         })
-        ->whereBetween(DB::raw('DATE(consults.consult_date)'), [$request->start_date, $request->end_date])
         // ICD10 mapping filter
         ->when(isset($icd10Mappings[$request->icd10]), function ($q) use ($icd10Mappings, $request) {
             $ranges = $icd10Mappings[$request->icd10];
@@ -648,10 +654,6 @@ class MorbidityReportNameListService
                     }
                 }
             });
-        })
-        ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
-        ->tap(function ($query) use ($request) {
-            $this->categoryFilterService->applyCategoryFilter($query, $request, 'consults.facility_code', 'consults.patient_id');
         });
     }
 

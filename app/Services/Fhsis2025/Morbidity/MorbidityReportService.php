@@ -485,7 +485,6 @@ class MorbidityReportService
                         ELSE lib_icd10s.icd10_desc
                         END AS icd10_desc,
                         CASE
-                            WHEN consult_notes_final_dxes.icd10_code BETWEEN 'A00' AND 'B99.99' THEN 'A00-B99'
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'A00' AND 'A00.99' THEN 'A00'
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'A01' AND 'A01.99' THEN 'A01'
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'A03' AND 'A03.99' THEN 'A03'
@@ -1327,14 +1326,15 @@ class MorbidityReportService
                             END
                         ) AS 'grand_total_both_sexes'
                 ")
-                ->from('patients')
-                ->join('consults', 'patients.id', '=', 'consults.id')
+                ->from('consults')
                 ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
                 ->join('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
                 ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
+                ->join('patients', 'consults.patient_id', '=', 'patients.id')
                 ->tap(function ($query) use ($request) {
                     $this->categoryFilterService->applyCategoryFilter($query, $request, 'consults.facility_code', 'consults.patient_id');
                 })
+                ->where('consults.pt_group', 'cn')
                 ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
                 ->whereBetween(DB::raw('DATE(consult_date)'), [$request->start_date, $request->end_date])
                 ->groupBy(DB::raw("
