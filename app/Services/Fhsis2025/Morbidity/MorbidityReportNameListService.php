@@ -22,7 +22,7 @@ class MorbidityReportNameListService
             'A03' => [['A03', 'A03.99']], // Shigellosis
             'A06' => [['A06', 'A06.99']], // Amoebiasis
             'A09' => [['A09', 'A09.99']], // Diarrhea and gastroenteritis of presumed infectious origin
-            'A02, A04–A05, A07–A08' => [
+            'A02, A04-A05, A07-A08' => [
                 ['A02', 'A02.99'],
                 ['A04', 'A05.99'],
                 ['A07', 'A08.99']
@@ -37,7 +37,7 @@ class MorbidityReportNameListService
             'A37' => [['A37', 'A37.99']], // Whooping cough
             'A39' => [['A39', 'A39.99']], // Meningococcal infection
             'A40-A41' => [['A40', 'A41.99']], // Sepsis
-            'A21–A22, A24–A28, A31–A32, A38, A42–A49' => [
+            'A21-A22, A24-A28, A31-A32, A38, A42-A49' => [
                 ['A21', 'A22.99'],
                 ['A24', 'A28.99'],
                 ['A31', 'A32.99'],
@@ -65,11 +65,13 @@ class MorbidityReportNameListService
             'B01-B02' => [['B01', 'B02.99']], // Varicella and zoster
             'B05' => [['B05', 'B05.99']], // Measles
             'B06' => [['B06', 'B06.99']], // Rubella
-            'B16' => [['B16', 'B16.99']], // Acute hepatitis B
-            'B17-B19' => [['B16', 'B16.99']], // Other viral hepatitis
+            'B15, B17-B19' => [
+                ['B15', 'B15.99'],
+                ['B17', 'B19.99']
+            ], // Other viral hepatitis
             'B20-B24' => [['B20', 'B24.99']], // Human immunodeficiency virus [HIV] disease
             'B26' => [['B26', 'B26.99']], // Mumps
-            'A81, A87-A89, B03-B04, B07-B09, 825, B27-B34' => [
+            'A81, A87-A89, B03-B04, B07-B09, B25, B27-B34' => [
                 ['A81', 'A81.99'],
                 ['A87', 'A89.99'],
                 ['B03', 'B04.99'],
@@ -169,7 +171,7 @@ class MorbidityReportNameListService
             'D27' => [['D27', 'D27.99']], // Benign neoplasm of ovary
             'D30' => [['D30', 'D30.99']], // Benign neoplasm of urinary organs
             'D33' => [['D33', 'D33.99']], // Benign neoplasm of brain and other parts of central nervous system
-            'D00-D05,D07-D21,D26,D28-D29,D31-D32,D34-D48' => [
+            'D00-D05, D07-D21, D26, D28-D29, D31-D32, D34-D48' => [
                 ['D00', 'D05.99'],
                 ['D07', 'D21.99'],
                 ['D26', 'D26.99'],
@@ -183,7 +185,7 @@ class MorbidityReportNameListService
             'D80-D89' => [['D80', 'D89.99']], // Certain disorders involving the immune mechanism
             'E00-E02' => [['E00', 'E02.99']], // Iodine-deficiency-related thyroid disorders
             'E05' => [['E05', 'E05.99']], // Thyrotoxicosis
-            'E03-E04, E06-E07' => [
+            'E03-E04,E06-E07' => [
                 ['E03', 'E04.99'],
                 ['E06', 'E07.99']
             ], // Other disorders of thyroid
@@ -213,7 +215,7 @@ class MorbidityReportNameListService
                 ['F50', 'F69.99'],
                 ['F80', 'F99.99']
             ], // Other mental and behavioural disorders
-            'G00' => [['G00', 'G09.99']], // Inflammatory diseases of the central nervous system
+            'G00-G09' => [['G00', 'G09.99']], // Inflammatory diseases of the central nervous system
             'G20' => [['G20', 'G20.99']], // Parkinson disease
             'G30' => [['G30', 'G30.99']], // Alzheimer disease
             'G35' => [['G35', 'G35.99']], // Multiple sclerosis
@@ -240,7 +242,7 @@ class MorbidityReportNameListService
             'H49-H50' => [['H49', 'H50.99']], // Strabismus
             'H52' => [['H52', 'H52.99']], // Disorders of refraction and accommodation
             'H54' => [['H54', 'H54.99']], // Blindness and low vision
-            'H02-H06, H20-H22, H30-H32, H34-H36, H43-H48, H51, H53, H55-H59' => [
+            'H02-H06,H20-H22,H30-H32,H34-H36,H43-H48,H51,H53,H55-H59' => [
                 ['H02', 'H06.99'],
                 ['H20', 'H22.99'],
                 ['H30', 'H32.99'],
@@ -252,7 +254,7 @@ class MorbidityReportNameListService
             ], // Other diseases of the eye and adnexa
             'H65-H75' => [['H65', 'H75.99']], // Otitis media and other disorders of middle ear and mastoid
             'H90-H91' => [['H90', 'H91.99']], // Hearing loss
-            'H60-H62, H80-H83, H92-H95' => [
+            'H60-H62,H80-H83,H92-H95' => [
                 ['H60', 'H62.99'],
                 ['H80', 'H83.99'],
                 ['H92', 'H95.99']
@@ -260,7 +262,7 @@ class MorbidityReportNameListService
             'I00-I02' => [['I00', 'I02.99']], // Acute rheumatic fever
             'I05-I09' => [['I05', 'I09.99']], // Chronic rheumatic heart disease
             'I10' => [['I10', 'I10.99']], // Essential (primary) hypertension
-            'I11' => [['I11', 'I15.99']], // Other hypertensive diseases
+            'I11-I15' => [['I11', 'I15.99']], // Other hypertensive diseases
             'I21-I22' => [['I21', 'I22.99']], // Acute myocardial infarction
             'I20, I23-I25' => [
                 ['I20', 'I20.99'],
