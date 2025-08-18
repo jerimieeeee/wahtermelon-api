@@ -482,7 +482,7 @@ class MorbidityReportService
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U07.2' AND 'U07.2.99' THEN 'COVID-19, virus not identified'
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U10' AND 'U10.99' THEN 'Multisystem inflammatory syndrome associated with COVID-19'
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U11' AND 'U11.99' THEN 'Need for immunization against COVID-19'
-                        ELSE lib_icd10s.icd10_desc
+                        ELSE NULL
                         END AS icd10_desc,
                         CASE
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'A00' AND 'A00.99' THEN 'A00'
@@ -958,7 +958,7 @@ class MorbidityReportService
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U07.2' AND 'U07.2.99' THEN 'U07.2'
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U10' AND 'U10.99' THEN 'U10.9'
                             WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U11' AND 'U11.99' THEN 'U11.9'
-                        ELSE lib_icd10s.icd10_code
+                        ELSE NULL
                         END AS icd10_code,
                         SUM(
                             CASE
@@ -1398,7 +1398,6 @@ class MorbidityReportService
                         THEN 'Other viral diseases'
                         WHEN (consult_notes_final_dxes.icd10_code BETWEEN 'B35' AND 'B49.99') THEN 'Mycoses'
                         WHEN (consult_notes_final_dxes.icd10_code BETWEEN 'B50' AND 'B54.99') THEN 'Malaria'
-                        --
                         WHEN (consult_notes_final_dxes.icd10_code BETWEEN 'B55' AND 'B55.99') THEN 'Leishmaniasis'
                         WHEN (consult_notes_final_dxes.icd10_code BETWEEN 'B56' AND 'B57.99') THEN 'Trypanosomiasis'
                         WHEN (consult_notes_final_dxes.icd10_code BETWEEN 'B65' AND 'B65.99') THEN 'Schistosomiasis'
@@ -1805,7 +1804,7 @@ class MorbidityReportService
                         WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U07.2' AND 'U07.2.99' THEN 'COVID-19, virus not identified'
                         WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U10' AND 'U10.99' THEN 'Multisystem inflammatory syndrome associated with COVID-19'
                         WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U11' AND 'U11.99' THEN 'Need for immunization against COVID-19'
-                    ELSE lib_icd10s.icd10_desc
+                    ELSE NULL
                     END,
                         CASE
                         WHEN consult_notes_final_dxes.icd10_code BETWEEN 'A00' AND 'A00.99' THEN 'A00'
@@ -2281,7 +2280,7 @@ class MorbidityReportService
                         WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U07.2' AND 'U07.2.99' THEN 'U07.2'
                         WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U10' AND 'U10.99' THEN 'U10.9'
                         WHEN consult_notes_final_dxes.icd10_code BETWEEN 'U11' AND 'U11.99' THEN 'U11.9'
-                    ELSE lib_icd10s.icd10_code
+                    ELSE NULL
                     END
                 "));
             });

@@ -264,14 +264,14 @@ class MorbidityReportNameListService
             'I10' => [['I10', 'I10.99']], // Essential (primary) hypertension
             'I11-I15' => [['I11', 'I15.99']], // Other hypertensive diseases
             'I21-I22' => [['I21', 'I22.99']], // Acute myocardial infarction
-            'I20, I23-I25' => [
+            'I20,I23-I25' => [
                 ['I20', 'I20.99'],
                 ['I23', 'I25.99']
             ], // Other ischaemic heart diseases
             'I26' => [['I26', 'I26.99']], // Pulmonary embolism
             'I44-I49' => [['I44', 'I49.99']], // Conduction disorders and cardiac arrhythmias
             'I50' => [['I50', 'I50.99']], // Heart failure
-            'I27-I43, I51-I52' => [
+            'I27-I43,I51-I52' => [
                 ['I27', 'I43.99'],
                 ['I51', 'I52.99']
             ], // Other heart diseases
@@ -309,19 +309,19 @@ class MorbidityReportNameListService
             'J45-J46' => [['J45', 'J46.99']], // Asthma
             'J47' => [['J47', 'J47.99']], // Bronchiectasis
             'J60-J65' => [['J60', 'J65.99']], // Pneumoconiosis
-            'J22, J66–J99' => [
+            'J22,J66-J99' => [
                 ['J22', 'J22.99'],
                 ['J66', 'J99.99']
             ], // Other diseases of the respiratory system
             'K02' => [['K02', 'K02.99']], // Dental caries
-            'K00–K01, K03–K08' => [
+            'K00-K01,K03-K08' => [
                 ['K00', 'K01.99'],
                 ['K03', 'K08.99']
             ], // Other disorders of teeth and supporting structures
             'K09-K14' => [['K09', 'K14.99']], // Other diseases of the oral cavity, salivary glands and jaws
             'K25-K27' => [['K25', 'K27.99']], // Gastric and duodenal ulcer
             'K29' => [['K29', 'K29.99']], // Gastritis and duodenitis
-            'K20–K23, K28, K30–K31' => [
+            'K20-K23,K28,K30-K31' => [
                 ['K20', 'K23.99'],
                 ['K28', 'K28.99'],
                 ['K30', 'K31.99']
@@ -332,7 +332,7 @@ class MorbidityReportNameListService
             'K50-K51' => [['K50', 'K51.99']], // Crohn disease and ulcerative colitis
             'K56' => [['K56', 'K56.99']], // Paralytic ileus and intestinal obstruction without hernia
             'K57' => [['K57', 'K57.99']], // Diverticular disease of intestine
-            'K52–K55, K58–K67' => [
+            'K52-K55,K58-K67' => [
                 ['K52', 'K55.99'],
                 ['K58', 'K67.99']
             ], // Other diseases of intestines and peritoneum
@@ -341,7 +341,7 @@ class MorbidityReportNameListService
             'K80-K81' => [['K80', 'K81.99']], // Cholelithiasis and cholecystitis
             'K85-K86' => [['K85', 'K86.99']], // Acute pancreatitis and other diseases of the pancreas
             'K64' => [['K64', 'K64.99']], // Hemorrhoids
-            'K82–K83, K87–K93' => [
+            'K82-K83,K87-K93' => [
                 ['K82', 'K83.99'],
                 ['K87', 'K93.99']
             ], // Other diseases of the digestive system
@@ -350,13 +350,13 @@ class MorbidityReportNameListService
             'M05-M14' => [['M05', 'M14.99']], // Rheumatoid arthritis and other inflammatory polyarthropathies
             'M15-M19' => [['M15', 'M19.99']], // Arthrosis
             'M20-M21' => [['M20', 'M21.99']], // Acquired deformities of limbs
-            'M00–M03, M22–M25' => [
+            'M00-M03, M22-M25' => [
                 ['M00', 'M03.99'],
                 ['M22', 'M25.99']
             ], // Other disorders of joints
             'M30-M36' => [['M30', 'M36.99']], // Systemic connective tissue disorders
             'M50-M51' => [['M50', 'M51.99']], // Cervical and other intervertebral disc disorders
-            'M40–M49, M53–M54' => [
+            'M40-M49, M53-M54' => [
                 ['M40', 'M49.99'],
                 ['M53', 'M54.99']
             ], // Other dorsopathies
@@ -370,7 +370,7 @@ class MorbidityReportNameListService
             'N17-N19' => [['N17', 'N19.99']], // Renal failure
             'N20-N23' => [['N20', 'N23.99']], // Urolithiasis
             'N30' => [['N30', 'N30.99']], // Cystitis
-            'N25–N29, N31–N39' => [
+            'N25-N29, N31-N39' => [
                 ['N25', 'N29.99'],
                 ['N31', 'N39.99']
             ], // Other diseases of the urinary system
@@ -395,7 +395,7 @@ class MorbidityReportNameListService
             'N91-N92' => [['N91', 'N92.99']], // Disorders of menstruation
             'N95' => [['N95', 'N95.99']], // Menopausal and other perimenopausal disorders
             'N97' => [['N97', 'N97.99']], // Female infertility
-            'N82, N84–N90, N93–N94, N96, N98–N99' => [
+            'N82, N84-N90, N93-N94, N96, N98-N99' => [
                 ['N82', 'N82.99'],
                 ['N84', 'N90.99'],
                 ['N93', 'N94.99'],
@@ -404,7 +404,7 @@ class MorbidityReportNameListService
             ], // Other disorders of genitourinary tract
             'O03' => [['O03', 'O03.99']], // Spontaneous abortion
             'O04' => [['O04', 'O04.99']], // Medical abortion
-            'O00–O02, O05–O08' => [
+            'O00-O02, O05-O08' => [
                 ['O00', 'O02.99'],
                 ['O05', 'O08.99']
             ], // Other pregnancies with abortive outcome
@@ -416,7 +416,7 @@ class MorbidityReportNameListService
             ], // Other maternal care related to fetus and amniotic cavity and possible delivery problems
             'O64-O66' => [['O64', 'O66.99']], // Obstructed labour
             'O72' => [['O72', 'O72.99']], // Postpartum haemorrhage
-            'O20–O29, O60–O63, O67–O71, O73–O75, O81–O84' => [
+            'O20-O29, O60-O63, O67-O71, O73-O75, O81-O84' => [
                 ['O20', 'O29.99'],
                 ['O60', 'O63.99'],
                 ['O67', 'O71.99'],
@@ -433,7 +433,7 @@ class MorbidityReportNameListService
             'P35-P37' => [['P35', 'P37.99']], // Congenital infectious and parasitic diseases
             'P38-P39' => [['P38', 'P39.99']], // Other infections specific to the perinatal period
             'P55-P55' => [['P55', 'P55.99']], // Haemolytic disease of fetus and newborn
-            'P08, P29, P50–P54, P56–P96' => [
+            'P08, P29, P50-P54, P56-P96' => [
                 ['P08', 'P08.99'],
                 ['P29', 'P29.99'],
                 ['P50', 'P54.99'],
@@ -452,14 +452,14 @@ class MorbidityReportNameListService
                 ['Q42', 'Q45.99']
             ], // Other congenital malformations of the digestive system
             'Q53' => [['Q53', 'Q53.99']], // Undescended testicle
-            'Q50–Q52, Q54–Q64' => [
+            'Q50-Q52, Q54-Q64' => [
                 ['Q50', 'Q52.99'],
                 ['Q54', 'Q64.99']
             ], // Other malformations of the genitourinary system
             'Q65' => [['Q65', 'Q65.99']], // Congenital deformities of hip
             'Q66' => [['Q66', 'Q66.99']], // Congenital deformities of feet
             'Q67-Q79' => [['Q67', 'Q79.99']], // Other congenital malformations and deformities of the musculoskeletal system
-            'Q10–Q18, Q30–Q34, Q80–Q89' => [
+            'Q10-Q18, Q30-Q34, Q80-Q89' => [
                 ['Q10', 'Q18.99'],
                 ['Q30', 'Q34.99'],
                 ['Q80', 'Q89.99']
@@ -468,7 +468,7 @@ class MorbidityReportNameListService
             'R10' => [['R10', 'R10.99']], // Abdominal and pelvic pain
             'R50' => [['R50', 'R50.99']], // Fever of unknown origin
             'R54' => [['R54', 'R54.99']], // Senility
-            'R00–R09, R11–R49, R51–R53, R55–R99' => [
+            'R00-R09, R11-R49, R51-R53, R55-R99' => [
                 ['R00', 'R09.99'],
                 ['R11', 'R49.99'],
                 ['R51', 'R53.99'],
@@ -512,7 +512,7 @@ class MorbidityReportNameListService
                 ['S26', 'S27.99'],
                 ['S36', 'S37.99']
             ], // Injury of other internal organs
-            'S07–S08, S17–S18, S28, S38, S47–S48, S57–S58, S67–S68, S77–S78, S87–S88, S97–S98, T04–T05' => [
+            'S07-S08, S17-S18, S28, S38, S47-S48, S57-S58, S67-S68, S77-S78, S87-S88, S97-S98, T04-T05' => [
                 ['S07', 'S08.99'],
                 ['S17', 'S18.99'],
                 ['S28', 'S28.99'],
@@ -525,7 +525,7 @@ class MorbidityReportNameListService
                 ['S97', 'S98.99'],
                 ['T04', 'T05.99']
             ], // Crushing injuries and traumatic amputations
-            'S00–S01, S04, S09–S11, S14–S16, S19–S21, S24–S25, S29–S31, S34–S35, S39–S41, S44–S46, S49–S51, S54–S56, S59–S61, S64–S66, S69–S71, S74–S76, S79–S81, S84–S86, S89–S91, S94–S96, S99, T00–T01, T06–T07, T09, T11, T13–T14' => [
+            'S00-S01, S04, S09-S11, S14-S16, S19-S21, S24-S25, S29-S31, S34-S35, S39-S41, S44-S46, S49-S51, S54-S56, S59-S61, S64-S66, S69-S71, S74-S76, S79-S81, S84-S86, S89-S91, S94-S96, S99, T00-T01, T06-T07, T09, T11, T13-T14' => [
                 ['S00', 'S01.99'],
                 ['S04', 'S04.99'],
                 ['S09', 'S11.99'],
