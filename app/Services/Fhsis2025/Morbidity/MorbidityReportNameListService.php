@@ -592,7 +592,10 @@ class MorbidityReportNameListService
         return DB::table('patients')
             ->selectRaw("
             patients.id AS patient_id,
-            CONCAT(patients.last_name, ',', ' ', patients.first_name) AS name,
+            CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
+            patients.last_name,
+            patients.first_name,
+            patients.middle_name,
             patients.birthdate,
             consults.consult_date,
             consult_notes_final_dxes.icd10_code,
