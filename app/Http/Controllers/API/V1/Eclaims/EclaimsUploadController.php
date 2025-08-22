@@ -160,7 +160,9 @@ class EclaimsUploadController extends Controller
             $xml = new DOMDocument('1.0', 'UTF-8');
             $xml->preserveWhiteSpace = false;
             $xml->formatOutput = false;
-            $xml->loadXML($eClaimsXMLDocs, LIBXML_NOEMPTYTAG);
+            $xml->loadXML($eClaimsXMLDocs);
+
+            // $xml->loadXML($eClaimsXMLDocs, LIBXML_NOEMPTYTAG);
             // $fragment = $xml->createDocumentFragment();
             // $fragment->appendXML($eClaimsXMLDocs);
 
