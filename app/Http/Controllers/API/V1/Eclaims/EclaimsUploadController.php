@@ -174,7 +174,8 @@ class EclaimsUploadController extends Controller
             //gettype($xml);
 
             // $encryptedXml = $service->encryptData($eClaimsXMLDocs, $ck);
-            $encryptedXml = $service->encryptData($xml->saveXML(), $ck);
+            $encryptedXml = $service->encryptData($xml->saveXML($xml->documentElement), $ck);
+            // $encryptedXml = $service->encryptData($xml->saveXML(), $ck);
             $path = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$request->pHospitalTransmittalNo.'-required.xml';
             Storage::disk('spaces')->put($path.'.enc', $encryptedXml, ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
 
