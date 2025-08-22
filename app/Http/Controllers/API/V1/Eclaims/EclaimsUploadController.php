@@ -135,7 +135,7 @@ class EclaimsUploadController extends Controller
         //
     }
 
-    public function createRequiredXml(EclaimsUploadRequest $request)
+    /* public function createRequiredXml(EclaimsUploadRequest $request)
     {
         $message = '';
 
@@ -155,29 +155,19 @@ class EclaimsUploadController extends Controller
             }
             $eClaimsXMLDocs .= '</DOCUMENTS>';
 
-            /* $xml = new DOMDocument($eClaimsXMLDocs);
-            $xml->loadXML($eClaimsXMLDocs); */
             $xml = new DOMDocument('1.0', 'UTF-8');
             $xml->preserveWhiteSpace = false;
             $xml->formatOutput = false;
             $xml->loadXML($eClaimsXMLDocs);
 
-            // $xml->loadXML($eClaimsXMLDocs, LIBXML_NOEMPTYTAG);
-            // $fragment = $xml->createDocumentFragment();
-            // $fragment->appendXML($eClaimsXMLDocs);
-
-            // $xml->getElementsByTagName('DOCUMENTS')->item(0)->appendChild($fragment);
             $ck = $creds->cipher_key;
             $result = '';
             foreach ($xml->childNodes as $node) {
                 $result .= $xml->saveXML($node)."\n";
             }
 
-            //gettype($xml);
-
-            // $encryptedXml = $service->encryptData($eClaimsXMLDocs, $ck);
             $encryptedXml = $service->encryptData($xml->saveXML($xml->documentElement), $ck);
-            // $encryptedXml = $service->encryptData($xml->saveXML(), $ck);
+
             $path = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$request->pHospitalTransmittalNo.'-required.xml';
             Storage::disk('spaces')->put($path.'.enc', $encryptedXml, ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
 
@@ -190,7 +180,64 @@ class EclaimsUploadController extends Controller
             'message' => $message,
             'xml' => $encryptedXml
         ], 201);
+    } */
+
+    public function createRequiredXml(EclaimsUploadRequest $request)
+    {
+        $message = '';
+
+        $documents = EclaimsUploadDocument::where('pHospitalTransmittalNo', $request->pHospitalTransmittalNo)
+            ->where('required', 'Y')
+            ->get();
+
+        if ($documents->isNotEmpty()) {
+            $service = new SoapService();
+            $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
+                ->where('program_code', ($request->program_desc == 'cc' || $request->program_desc == 'fp' ? 'mc' : $request->program_desc))
+                ->first();
+
+            // Build XML properly
+            $xml = new DOMDocument('1.0', 'UTF-8');
+            $xml->preserveWhiteSpace = false;
+            $xml->formatOutput = false;
+
+            $root = $xml->createElement("DOCUMENTS");
+            $xml->appendChild($root);
+
+            foreach ($documents as $value) {
+                $docElement = $xml->createElement("DOCUMENT");
+                $docElement->setAttribute("pDocumentType", $value['doc_type_code']);
+                $docElement->setAttribute("pDocumentURL", $value['doc_url']);
+                $root->appendChild($docElement);
+            }
+
+            $ck = $creds->cipher_key;
+
+            // ✅ Encrypt only the root node (no XML declaration, no newlines)
+            $finalXml = $xml->saveXML($xml->documentElement);
+            $encryptedXml = $service->encryptData(trim($finalXml), $ck);
+
+            $path = 'Eclaims/' . auth()->user()->facility_code . '/' .
+                    $request->pHospitalTransmittalNo . '/' .
+                    $request->pHospitalTransmittalNo . '-required.xml';
+
+            Storage::disk('spaces')->put($path . '.enc', $encryptedXml, [
+                'visibility' => 'public',
+                'ContentType' => 'application/octet-stream'
+            ]);
+
+            $message = 'Created Successfully!';
+        } else {
+            $message = 'No Document Found!';
+            $encryptedXml = null;
+        }
+
+        return response()->json([
+            'message' => $message,
+            'xml' => $encryptedXml
+        ], 201);
     }
+
 
     public function importXML(Request $request, EclaimsMigrationService $migrationService) {
         // Import XML from other EMR
