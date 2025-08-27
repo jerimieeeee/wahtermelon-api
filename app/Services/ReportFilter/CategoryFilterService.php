@@ -83,12 +83,14 @@ class CategoryFilterService
             // If user if provincial report and cat if facility
             // Receive array of facility code
             $q->whereIn($tableColumnFacCode, explode(',', $request->code));
+//                ->where($tableColumnFacCode, auth()->user()->facility_code);
         })
         ->when($request->category == 'muncity', function ($q) use ($request) {
             $q->whereIn('municipalities_brgy.municipality_code', explode(',', $request->code));
         })
-        ->when($request->category == 'brgys', function ($q) use ($request) {
-            $q->whereIn('municipalities_brgy.barangay_code', explode(',', $request->code));
+        ->when($request->category == 'brgys', function ($q) use ($request, $tableColumnFacCode) {
+            $q->whereIn('municipalities_brgy.barangay_code', explode(',', $request->code))
+                ->where($tableColumnFacCode, auth()->user()->facility_code);
         });
 
         return $query;
