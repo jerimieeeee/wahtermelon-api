@@ -56,6 +56,8 @@ class EclaimsXmlService
         $result = new ArrayToXml($array, $root, true, 'UTF-8');
         $xml = $result->dropXmlDeclaration()->toXml();
 
+        $xml = preg_replace('/[^\P{C}\t\n\r]/u', '', $xml);
+
         return ['transmittalNumber' => $transmittalNumber, 'xml' => $xml, 'cipher_key' => $creds->cipher_key];
     }
 
