@@ -2,6 +2,9 @@
 
 namespace App\Models\V1\Childcare;
 
+use App\Models\V1\Patient\Patient;
+use App\Models\V1\Patient\PatientPhilhealth;
+use App\Models\V1\Patient\PatientVaccine;
 use App\Traits\FilterByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -41,6 +44,11 @@ class PatientCcdev extends Model
         return $this->belongsTo(Patient::class, 'patient_id', 'id');
     }
 
+    public function mother()
+    {
+        return $this->belongsTo(Patient::class, 'mothers_id', 'id');
+    }
+
     public function consultccdevbfed()
     {
         return $this->hasOne(ConsultCcdevBreastfed::class);
@@ -49,5 +57,17 @@ class PatientCcdev extends Model
     public function consultccdevservices()
     {
         return $this->hasMany(ConsultCcdevService::class, 'patient_id', 'patient_id');
+    }
+
+    public function philhealth()
+    {
+        return $this->hasMany(PatientPhilhealth::class, 'patient_id', 'patient_id')
+            ->where('patient_philhealth');
+    }
+
+    public function vaccines()
+    {
+        return $this->hasMany(PatientVaccine::class, 'patient_id', 'patient_id')
+            ->whereIn('patient_vaccines.vaccine_id', ['BCG', 'PENTA', 'OPV', 'MCV', 'IPV', 'PCV', 'HEPB', 'HEPBV']);
     }
 }

@@ -956,7 +956,10 @@ class AdolescentReportService
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
             ->join('patient_social_histories', 'patients.id', '=', 'patient_social_histories.patient_id')
-            ->whereBetween('patient_social_histories.updated_at', [$request->start_date, $request->end_date]);
+            ->whereBetween('patient_social_histories.updated_at', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_vitals($request)
@@ -1040,7 +1043,10 @@ class AdolescentReportService
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
             ->join('patient_vitals', 'patients.id', '=', 'patient_vitals.patient_id')
-            ->whereBetween('patient_vitals.vitals_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('patient_vitals.vitals_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_dm_hpyn($request)
@@ -1105,7 +1111,10 @@ class AdolescentReportService
                 'E14.6', 'E14.7', 'E14.8', 'E14.9', 'E23.2', 'N08.3', 'N25.1', 'O24', 'O24.0',
                 'O24.1', 'O24.2', 'O24.3', 'O24.4', 'O24.9', 'P70.0', 'P70.2', 'Z13.1', 'Z83.3'
             ])
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_counselling($request)
@@ -1171,7 +1180,10 @@ class AdolescentReportService
             ->join('consults', 'patients.id', '=', 'consults.patient_id')
             ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function risky_behavior($request)
@@ -1243,7 +1255,10 @@ class AdolescentReportService
             ->join('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
             ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
             ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date])
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ])
             ->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 0 AND 19")
             ->groupBy('lib_icd10s.icd10_desc')
             ->orderBy('patient_count', 'DESC')
