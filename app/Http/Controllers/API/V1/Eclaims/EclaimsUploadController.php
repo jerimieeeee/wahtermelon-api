@@ -135,7 +135,7 @@ class EclaimsUploadController extends Controller
         //
     }
 
-    public function createRequiredXml(EclaimsUploadRequest $request)
+    /* public function createRequiredXml(EclaimsUploadRequest $request)
     {
         $message = '';
 
@@ -155,21 +155,18 @@ class EclaimsUploadController extends Controller
             }
             $eClaimsXMLDocs .= '</DOCUMENTS>';
 
-            $xml = new DOMDocument($eClaimsXMLDocs);
+            $xml = new DOMDocument('1.0', 'UTF-8');
+            $xml->preserveWhiteSpace = false;
+            $xml->formatOutput = false;
             $xml->loadXML($eClaimsXMLDocs);
-            // $fragment = $xml->createDocumentFragment();
-            // $fragment->appendXML($eClaimsXMLDocs);
 
-            // $xml->getElementsByTagName('DOCUMENTS')->item(0)->appendChild($fragment);
             $ck = $creds->cipher_key;
             $result = '';
             foreach ($xml->childNodes as $node) {
                 $result .= $xml->saveXML($node)."\n";
             }
 
-            //gettype($xml);
-
-            $encryptedXml = $service->encryptData($eClaimsXMLDocs, $ck);
+            $encryptedXml = $service->encryptData($xml->saveXML($xml->documentElement), $ck);
 
             $path = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$request->pHospitalTransmittalNo.'-required.xml';
             Storage::disk('spaces')->put($path.'.enc', $encryptedXml, ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
@@ -183,7 +180,64 @@ class EclaimsUploadController extends Controller
             'message' => $message,
             'xml' => $encryptedXml
         ], 201);
+    } */
+
+    public function createRequiredXml(EclaimsUploadRequest $request)
+    {
+        $message = '';
+
+        $documents = EclaimsUploadDocument::where('pHospitalTransmittalNo', $request->pHospitalTransmittalNo)
+            ->where('required', 'Y')
+            ->get();
+
+        if ($documents->isNotEmpty()) {
+            $service = new SoapService();
+            $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
+                ->where('program_code', ($request->program_desc == 'cc' || $request->program_desc == 'fp' ? 'mc' : $request->program_desc))
+                ->first();
+
+            // Build XML properly
+            $xml = new DOMDocument('1.0', 'UTF-8');
+            $xml->preserveWhiteSpace = false;
+            $xml->formatOutput = false;
+
+            $root = $xml->createElement("DOCUMENTS");
+            $xml->appendChild($root);
+
+            foreach ($documents as $value) {
+                $docElement = $xml->createElement("DOCUMENT");
+                $docElement->setAttribute("pDocumentType", $value['doc_type_code']);
+                $docElement->setAttribute("pDocumentURL", $value['doc_url']);
+                $root->appendChild($docElement);
+            }
+
+            $ck = $creds->cipher_key;
+
+            // ✅ Encrypt only the root node (no XML declaration, no newlines)
+            $finalXml = $xml->saveXML($xml->documentElement);
+            $encryptedXml = $service->encryptData(trim($finalXml), $ck);
+
+            $path = 'Eclaims/' . auth()->user()->facility_code . '/' .
+                    $request->pHospitalTransmittalNo . '/' .
+                    $request->pHospitalTransmittalNo . '-required.xml';
+
+            Storage::disk('spaces')->put($path . '.enc', $encryptedXml, [
+                'visibility' => 'public',
+                'ContentType' => 'application/octet-stream'
+            ]);
+
+            $message = 'Created Successfully!';
+        } else {
+            $message = 'No Document Found!';
+            $encryptedXml = null;
+        }
+
+        return response()->json([
+            'message' => $message,
+            'xml' => $encryptedXml
+        ], 201);
     }
+
 
     public function importXML(Request $request, EclaimsMigrationService $migrationService) {
         // Import XML from other EMR
@@ -244,15 +298,17 @@ class EclaimsUploadController extends Controller
 
     }
 
-    public function exportXML(Request $request) {
-        // Create XML for exporting eclaims file to other EMR
+    /* public function exportXML(Request $request) {
         $message = '';
 
         $documents = EclaimsUploadDocument::where('pHospitalTransmittalNo', $request->pHospitalTransmittalNo)
                     ->where('required', 'N')
                     ->get();
 
-        // return [$documents];
+        $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
+                ->where('program_code', ($request->program_desc == 'cc' || $request->program_desc == 'fp' ? 'mc' : $request->program_desc))
+                ->first();
+
         $encryptedXmlPath = 'Eclaims/'.auth()->user()->facility_code.'/'.$request->pHospitalTransmittalNo.'/'.$request->pHospitalTransmittalNo.'.xml.enc';
         $encryptedXmlFile = Storage::disk('spaces')->get($encryptedXmlPath);
 
@@ -260,13 +316,13 @@ class EclaimsUploadController extends Controller
 
         $encryptedXmlFile = new \Illuminate\Http\Client\Response(
             new \GuzzleHttp\Psr7\Response(
-                200, // status code
+                200,
                 ['Content-Type' => 'application/json'],
-                $encryptedXmlFile // updated body
+                $encryptedXmlFile
             )
         );
-
-        $decryptedXml = $service->decryptResponse($encryptedXmlFile, 'PHilheaLthDuMmyZ04073');
+        $ck = $creds->cipher_key;
+        $decryptedXml = $service->decryptResponse($encryptedXmlFile, $ck);
         $eclaimsOfflineDocs = "";
 
         foreach ($documents as $key => $value) {
@@ -274,11 +330,8 @@ class EclaimsUploadController extends Controller
             $cleanedUrl = Str::beforeLast($relativeUrl, '.enc');
 
             $file = Storage::disk('spaces')->get($cleanedUrl);
-            // $encryptedFile = $service->encryptData($file, 'PHilheaLthDuMmyZ04073');
+
             $base64Encoded = base64_encode($file);
-            // $encryptedJson = json_decode($encryptedFile);
-            /* $eclaimsOfflineDocs .= "<OFFLINEDOCUMENT
-                                    content='".$encryptedFile."'/>"; */
                                     $mimeType = $value->doc_type_code == 'ESA' ? 'text/xml' : 'application/pdf';
             $eclaimsOfflineDocs .= "<OFFLINEDOCUMENT pDocumentType='" . $value->doc_type_code . "' pMimeType='" . $mimeType . "' pEncryptionUsed='N'>" . $base64Encoded . "</OFFLINEDOCUMENT>";
         }
@@ -286,14 +339,13 @@ class EclaimsUploadController extends Controller
         $xml = new DOMDocument();
         $xml->preserveWhiteSpace = false;
         $xml->formatOutput = true;
-        $xml->loadXML($decryptedXml); // $file is your original XML string
+        $xml->loadXML($decryptedXml);
 
         $xpath = new DOMXPath($xml);
 
         $claimNodes = $xpath->query('//eCLAIMS/eTRANSMITTAL/CLAIM');
 
         foreach ($claimNodes as $claim) {
-            // Remove existing DOCUMENTS node under CLAIM
             $claim->setAttribute('pClaimSeriesLhio', $request->pClaimSeriesLhio);
 
             $documentsNode = $xpath->query('DOCUMENTS', $claim)->item(0);
@@ -301,27 +353,150 @@ class EclaimsUploadController extends Controller
                 $claim->removeChild($documentsNode);
             }
 
-            // Create new OFFLINEDOCUMENTS element
             $offlineDocumentsNode = $xml->createElement('OFFLINEDOCUMENTS');
 
-            // Append your prepared XML fragment (e.g., from $eclaimsOfflineDocs)
             $fragment = $xml->createDocumentFragment();
             $fragment->appendXML($eclaimsOfflineDocs);
             $offlineDocumentsNode->appendChild($fragment);
 
-            // Append OFFLINEDOCUMENTS to CLAIM
             $claim->appendChild($offlineDocumentsNode);
         }
 
-        // return [$encryptedJson->doc];
         $newXml = $xml->saveXML($xml->documentElement);
 
         $newEncryptedXml = $service->encryptData($newXml, 'PHilheaLthDuMmyZ04073');
         return response($newEncryptedXml, 200)
             ->header('Content-Type', 'application/xml');
+    } */
+
+    public function exportXML(Request $request)
+    {
+        $documents = EclaimsUploadDocument::where('pHospitalTransmittalNo', $request->pHospitalTransmittalNo)
+            ->where('required', 'N')
+            ->get();
+
+        $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
+            ->where('program_code', ($request->program_desc == 'cc' || $request->program_desc == 'fp' ? 'mc' : $request->program_desc))
+            ->first();
+
+        $encryptedXmlPath = 'Eclaims/' . auth()->user()->facility_code . '/' . $request->pHospitalTransmittalNo . '/' . $request->pHospitalTransmittalNo . '.xml.enc';
+        $encryptedXmlFile = Storage::disk('spaces')->get($encryptedXmlPath);
+
+        $service = new SoapService();
+        $encryptedXmlFile = new \Illuminate\Http\Client\Response(
+            new \GuzzleHttp\Psr7\Response(200, ['Content-Type' => 'application/json'], $encryptedXmlFile)
+        );
+
+        $ck = $creds->cipher_key;
+        $decryptedXml = $service->decryptResponse($encryptedXmlFile, $ck);
+
+        // Load decrypted XML
+        $xml = new DOMDocument('1.0', 'UTF-8');
+        $xml->preserveWhiteSpace = false;
+        $xml->formatOutput = true;
+        $xml->loadXML($decryptedXml);
+
+        $xpath = new DOMXPath($xml);
+        $claimNodes = $xpath->query('//eCLAIMS/eTRANSMITTAL/CLAIM');
+
+        foreach ($claimNodes as $claim) {
+            // Update claim attribute
+            $claim->setAttribute('pClaimSeriesLhio', $request->pClaimSeriesLhio);
+
+            // Remove existing DOCUMENTS node
+            $documentsNode = $xpath->query('DOCUMENTS', $claim)->item(0);
+            if ($documentsNode) {
+                $claim->removeChild($documentsNode);
+            }
+
+            // Create OFFLINEDOCUMENTS node
+            $offlineDocumentsNode = $xml->createElement('OFFLINEDOCUMENTS');
+
+            foreach ($documents as $value) {
+                $relativeUrl = str_replace('https://wah.sgp1.digitaloceanspaces.com/', '', $value->doc_url);
+                $cleanedUrl = Str::beforeLast($relativeUrl, '.enc');
+                $file = Storage::disk('spaces')->get($cleanedUrl);
+                $base64Encoded = base64_encode($file);
+
+                $mimeType = $value->doc_type_code == 'ESA' ? 'text/xml' : 'application/pdf';
+
+                // Build OFFLINEDOCUMENT safely
+                $docEl = $xml->createElement('OFFLINEDOCUMENT', $base64Encoded);
+                $docEl->setAttribute('pDocumentType', $value->doc_type_code);
+                $docEl->setAttribute('pMimeType', $mimeType);
+                $docEl->setAttribute('pEncryptionUsed', 'N');
+
+                $offlineDocumentsNode->appendChild($docEl);
+            }
+
+            // Attach to claim
+            $claim->appendChild($offlineDocumentsNode);
+        }
+
+        $newXml = $xml->saveXML($xml->documentElement);
+
+        $newEncryptedXml = $service->encryptData($newXml, $ck);
+
+        return response($newEncryptedXml, 200)
+            ->header('Content-Type', 'application/xml');
     }
 
     public function createEncXml(EclaimsUploadRequest $request)
+    {
+        $message = '';
+
+        $documents = EclaimsUploadDocument::where('pHospitalTransmittalNo', $request->pHospitalTransmittalNo)
+            ->where('required', 'N')
+            ->get();
+
+        if ($documents->isNotEmpty()) {
+            $service = new SoapService();
+            $creds = PhilhealthCredential::where('facility_code', auth()->user()->facility_code)
+                ->where('program_code', ($request->program_desc == 'cc' || $request->program_desc == 'fp' ? 'mc' : $request->program_desc))
+                ->first();
+
+            // Load existing XML file
+            $path = 'Eclaims/' . auth()->user()->facility_code . '/' . $request->pHospitalTransmittalNo . '/' . $request->pHospitalTransmittalNo . '.xml';
+            $file = Storage::disk('spaces')->get($path);
+
+            $xml = new DOMDocument('1.0', 'UTF-8');
+            $xml->preserveWhiteSpace = false;
+            $xml->formatOutput = false;
+            $xml->loadXML($file);
+
+            $documentsNode = $xml->getElementsByTagName('DOCUMENTS')->item(0);
+
+            // Add new documents safely
+            foreach ($documents as $value) {
+                $docElement = $xml->createElement("DOCUMENT");
+                $docElement->setAttribute("pDocumentType", $value['doc_type_code']);
+                $docElement->setAttribute("pDocumentURL", $value['doc_url']);
+                $documentsNode->appendChild($docElement);
+            }
+
+            // Encrypt canonical XML
+            $cipherKey = $creds->cipher_key;
+            // $encryptedXml = $service->encryptData($xml->saveXML(), $cipherKey);
+            $encryptedXml = $service->encryptData($xml->saveXML($xml->documentElement), $cipherKey);
+
+            Storage::disk('spaces')->put($path . '.enc', $encryptedXml, [
+                'visibility' => 'public',
+                'ContentType' => 'application/octet-stream'
+            ]);
+
+            $message = 'Created Successfully!';
+        } else {
+            $message = 'No Document Found!';
+            $encryptedXml = null;
+        }
+
+        return response()->json([
+            'message' => $message,
+            'xml' => $encryptedXml,
+        ], 201);
+    }
+
+    /* public function createEncXml(EclaimsUploadRequest $request)
     {
         $message = '';
 
@@ -356,7 +531,7 @@ class EclaimsUploadController extends Controller
             foreach ($xml->childNodes as $node) {
                 $result .= $xml->saveXML($node)."\n";
             }
-            // return gettype($result);
+
             $cipherKey = $creds->cipher_key;
             $encryptedXml = $service->encryptData($result, $cipherKey);
             Storage::disk('spaces')->put($path.'.enc', $encryptedXml, ['visibility' => 'public', 'ContentType' => 'application/octet-stream']);
@@ -370,5 +545,5 @@ class EclaimsUploadController extends Controller
             'message' => $message,
             'xml' => $encryptedXml,
         ], 201);
-    }
+    } */
 }

@@ -23,7 +23,8 @@ class ItemListController extends Controller
             ->when(isset($request->filter['search']), function ($q) use ($request, $columns) {
                 $q->whereHas('libItemClaim', function ($q) use ($request, $columns) {
                     $q->orSearch($columns, 'LIKE', $request->filter['search']);
-                });
+                })
+                ->orWhere('added_item', 'LIKE', '%' . $request->filter['search'] . '%');
             })
             ->with(['libItemClaim']);
 
