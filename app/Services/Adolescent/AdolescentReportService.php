@@ -702,7 +702,10 @@ class AdolescentReportService
             ->leftJoin('consults', 'patients.id', '=', 'consults.patient_id')
             ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_fp_service($request)
