@@ -611,4 +611,8 @@ Route::prefix('v1/libraries')->group(function () {
     // LIB ITEM CLAIMS
     Route::get('item-claims', [\App\Http\Controllers\API\V1\Libraries\LibItemClaimController::class, 'index'])->name('item-claims.index');
     Route::get('item-claims/{itemClaim}', [\App\Http\Controllers\API\V1\Libraries\LibItemClaimController::class, 'show'])->name('item-claims.show');
+
+    // LIB Salary Bracket
+    Route::get('salary-bracket', [\App\Http\Controllers\API\V1\Libraries\LibSalaryBracketController::class, 'index'])->name('salary-bracket.index');
+    Route::get('salary-bracket/{salaryBracket}', [\App\Http\Controllers\API\V1\Libraries\LibSalaryBracketController::class, 'show'])->name('salary-bracket.show');
 });

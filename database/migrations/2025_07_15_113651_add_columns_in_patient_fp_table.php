@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('average_monthly_income', 12, 2)->nullable(1)->change();
         });
 
-        Artisan::call('average:salary-update');
+        // Artisan::call('average:salary-update');
     }
 
     /**

@@ -32,7 +32,7 @@ class LibSalaryBracketController extends Controller
     {
         $query = QueryBuilder::for(LibSalaryBracket::class)
             ->defaultSort('id')
-            ->allowedSortsid('code');
+            ->allowedSorts('code');
 
         return LibSalaryBracketResource::collection($query->get());
     }
@@ -61,9 +61,9 @@ class LibSalaryBracketController extends Controller
      *   }
      * }
      */
-    public function show(LibSalaryBracket $libSalaryBracket): LibSalaryBracketResource
+    public function show(LibSalaryBracket $salaryBracket): LibSalaryBracketResource
     {
-        $query = LibSalaryBracket::where('id', $$libSalaryBracket->id);
+        $query = LibSalaryBracket::where('id', $salaryBracket->id);
         $salary = QueryBuilder::for($query)
             ->first();
 
