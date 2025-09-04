@@ -36,16 +36,21 @@ class LibKonsultaMedicineController extends Controller
     {
         $perPage = $request->per_page ?? self::ITEMS_PER_PAGE;
         $columns = ['desc'];
-        $query = QueryBuilder::for(LibKonsultaMedicine::class)
+
+        $cacheKey = 'medicines_' . md5($request->fullUrl());
+
+        return cache()->remember($cacheKey, now()->addHours(24), function () use ($request, $perPage, $columns) {
+            $query = QueryBuilder::for(LibKonsultaMedicine::class)
             ->when(isset($request->filter['search']), function ($q) use ($request, $columns) {
                 $q->orSearch($columns, 'LIKE', $request->filter['search']);
             });
 
-        if ($perPage === 'all') {
+            if ($perPage === 'all') {
             return LibKonsultaMedicineResource::collection($query->get());
-        }
+            }
 
-        return LibKonsultaMedicineResource::collection($query->paginate($perPage)->withQueryString());
+            return LibKonsultaMedicineResource::collection($query->paginate($perPage)->withQueryString());
+        });
     }
 
     /**

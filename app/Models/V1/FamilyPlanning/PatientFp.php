@@ -3,6 +3,7 @@
 namespace App\Models\V1\FamilyPlanning;
 
 use App\Models\User;
+use App\Models\V1\Libraries\LibSalaryBracket;
 use App\Models\V1\Patient\Patient;
 use App\Models\V1\PSGC\Facility;
 use App\Traits\FilterByFacility;
@@ -77,5 +78,10 @@ class PatientFp extends Model
     {
         return $this->hasMany(PatientFpChart::class)
             ->orderBy('service_date', 'ASC');
+    }
+
+    public function libSalaryBracket()
+    {
+        return $this->belongsTo(LibSalaryBracket::class, 'lib_salary_bracket_id', 'id');
     }
 }
