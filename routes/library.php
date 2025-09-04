@@ -601,4 +601,7 @@ Route::prefix('v1/libraries')->group(function () {
 
     Route::get('living-arrangement', [\App\Http\Controllers\API\V1\Libraries\LibAsrhLivingArrangementTypeController::class, 'index'])->name('living-arrangement.index');
     Route::get('living-arrangement/{livingArrangementType}', [\App\Http\Controllers\API\V1\Libraries\LibAsrhLivingArrangementTypeController::class, 'show'])->name('living-arrangement.show');
+
+    Route::get('salary-bracket', [\App\Http\Controllers\API\V1\Libraries\LibSalaryBracketController::class, 'index'])->name('salary-bracket.index');
+    Route::get('salary-bracket/{salaryBracket}', [\App\Http\Controllers\API\V1\Libraries\LibSalaryBracketController::class, 'show'])->name('salary-bracket.show');
 });
