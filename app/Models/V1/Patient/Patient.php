@@ -502,4 +502,18 @@ class Patient extends Model
     {
         return $this->belongsTo(LibCivilStatus::class, 'civil_status_code', 'code');
     }
+
+    //TCL
+    public function vaccine()
+    {
+        return $this->hasMany(PatientVaccine::class)
+            ->whereIn('patient_vaccines', ['BCG', 'PENTA', 'OPV', 'PCV', 'IPV']);
+    }
+
+    //TCL
+    public function tdVaccine()
+    {
+        return $this->hasMany(PatientVaccine::class)
+            ->where('patient_vaccines', 'TD');
+    }
 }

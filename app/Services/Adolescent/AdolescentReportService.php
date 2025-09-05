@@ -2,11 +2,7 @@
 
 namespace App\Services\Adolescent;
 
-use App\Http\Resources\API\V1\Reports\DailyServiceConsultationReportResource;
-use App\Models\V1\Adolescent\ConsultAsrhRapid;
-use App\Models\V1\Consultation\Consult;
 use Illuminate\Support\Facades\DB;
-use Spatie\QueryBuilder\QueryBuilder;
 use App\Services\ReportFilter\CategoryFilterService;
 
 class AdolescentReportService
@@ -318,44 +314,44 @@ class AdolescentReportService
                                 ELSE NULL
                             END
                         ) AS 'female_15_to_19_mental_concerns',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_10_to_14_accident',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_15_to_19_accident',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 10 AND 14
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_10_to_14_accident',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND consult_asrh_comprehensives.seriously_injured = 1
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_asrh_comprehensives.assessment_date) BETWEEN 15 AND 19
                                 AND consult_asrh_comprehensives.assessment_date BETWEEN ? AND ?
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_15_to_19_accident',
                         COUNT(
@@ -703,11 +699,13 @@ class AdolescentReportService
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
-            ->join('consults', 'patients.id', '=', 'consults.patient_id')
-            ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
-            ->leftJoin('consult_asrh_rapids', 'patients.id', '=', 'consult_asrh_rapids.patient_id')
+            ->leftJoin('consults', 'patients.id', '=', 'consults.patient_id')
+            ->leftJoin('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('dental_oral_health_conditions', 'consults.id', '=', 'dental_oral_health_conditions.consult_id')
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_fp_service($request)
@@ -961,7 +959,10 @@ class AdolescentReportService
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
             ->join('patient_social_histories', 'patients.id', '=', 'patient_social_histories.patient_id')
-            ->whereBetween('patient_social_histories.updated_at', [$request->start_date, $request->end_date]);
+            ->whereBetween('patient_social_histories.updated_at', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_vitals($request)
@@ -1045,7 +1046,10 @@ class AdolescentReportService
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'patients.facility_code', 'patients.id');
             })
             ->join('patient_vitals', 'patients.id', '=', 'patient_vitals.patient_id')
-            ->whereBetween('patient_vitals.vitals_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('patient_vitals.vitals_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_dm_hpyn($request)
@@ -1110,7 +1114,10 @@ class AdolescentReportService
                 'E14.6', 'E14.7', 'E14.8', 'E14.9', 'E23.2', 'N08.3', 'N25.1', 'O24', 'O24.0',
                 'O24.1', 'O24.2', 'O24.3', 'O24.4', 'O24.9', 'P70.0', 'P70.2', 'Z13.1', 'Z83.3'
             ])
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function get_counselling($request)
@@ -1176,7 +1183,10 @@ class AdolescentReportService
             ->join('consults', 'patients.id', '=', 'consults.patient_id')
             ->join('consult_notes', 'consults.id', '=', 'consult_notes.consult_id')
             ->leftJoin('consult_notes_management', 'consult_notes.id', '=', 'consult_notes_management.notes_id')
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date]);
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ]);
     }
 
     public function risky_behavior($request)
@@ -1248,7 +1258,10 @@ class AdolescentReportService
             ->join('consult_notes_final_dxes', 'consult_notes.id', '=', 'consult_notes_final_dxes.notes_id')
             ->join('lib_icd10s', 'consult_notes_final_dxes.icd10_code', '=', 'lib_icd10s.icd10_code')
             ->where('consult_notes_final_dxes.icd10_code', '<>', '000')
-            ->whereBetween('consults.consult_date', [$request->start_date, $request->end_date])
+            ->whereBetween('consults.consult_date', [
+                $request->start_date . ' 00:00:00',
+                $request->end_date . ' 23:59:59'
+            ])
             ->whereRaw("TIMESTAMPDIFF(YEAR, patients.birthdate, consults.consult_date) BETWEEN 0 AND 19")
             ->groupBy('lib_icd10s.icd10_desc')
             ->orderBy('patient_count', 'DESC')

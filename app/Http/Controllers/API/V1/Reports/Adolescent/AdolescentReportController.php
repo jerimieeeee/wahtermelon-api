@@ -13,6 +13,7 @@ class AdolescentReportController extends Controller
      */
     public function index(Request $request, AdolescentReportService $adolescentReportService)
     {
+        //test
         $report = $adolescentReportService->get_adolescent_report($request)->get();
         $report2 = $adolescentReportService->get_adolescent_visits($request)->get();
         $report3 = $adolescentReportService->get_fp_service($request)->get();

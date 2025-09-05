@@ -31,6 +31,9 @@ class ChildCareReportNameListService
             ->selectRaw("
                         patient_ccdevs.patient_id AS patient_id,
                         CONCAT(patients.last_name, ',', ' ', patients.first_name, ', ', patients.middle_name) AS name,
+                        patients.last_name,
+                        patients.first_name,
+                        patients.middle_name,
 	                    patients.birthdate,
                         patients.birthdate AS date_of_service,
 	                    municipality_code,
