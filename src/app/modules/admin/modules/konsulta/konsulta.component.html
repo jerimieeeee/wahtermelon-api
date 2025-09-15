@@ -1,0 +1,191 @@
+
+<div class="bg-white border border-solid border-slate-100 rounded-xl shadow-md">
+  <div class="border border-solid border-slate-100 rounded-t-xl font-semibold justify-between">
+    <div class="flex border border-solid border-slate-100 rounded-t-xl p-3 font-semibold justify-between">
+
+
+      <div class="w-full justify-end flex">
+        <input type="text" [(ngModel)]="search" class="input rounded-r-none w-44" (keyup.enter)="loadList()" placeholder="Search name"/>
+        <select [(ngModel)]="form_type" class="input w-36 rounded-none">
+          <option value="1">For Validation</option>
+          <option value="2">Validated List</option>
+        </select>
+
+        <select [(ngModel)]="filter_tranche" class="input w-28 rounded-none">
+          <option [value]="1">Tranche 1</option>
+          <option [value]="2">Tranche 2</option>
+        </select>
+
+        <select *ngIf="form_type==='2'" [(ngModel)]="filter_status" class="input w-28 rounded-none">
+          <option value="V">Validated</option>
+          <option value="S">Submitted</option>
+          <option value="F">Failed</option>
+        </select>
+
+        <select [(ngModel)]="filter_year" class="input w-24 rounded-none">
+          <option [value]="year" *ngFor="let year of years" >{{year}}</option>
+        </select>
+
+        <!-- <select class="input w-28 rounded-none"> -->
+        <input *ngIf="form_type==='2'" class="input w-36 rounded-none" type="date" [(ngModel)]="start_date" />
+        <input *ngIf="form_type==='2'" class="input w-36 rounded-none" type="date" [(ngModel)]="end_date" />
+        <!-- </select> -->
+
+        <button [disabled]="searching" type="button" class="bg-blue-500 text-white h-10 px-3 mt-1 rounded-r-md" (click)="loadList()">
+          <fa-icon class="" [icon]="faFilter" *ngIf="!searching" ></fa-icon>
+          <fa-icon class="" [icon]="faCircleNotch" *ngIf="searching" animation="spin"></fa-icon>
+        </button>
+
+        <!-- <button *ngIf="form_type==='2' && filter_status==='S' && forms['validated_list']" (click)="createExportList()" class="bg-green-500 text-white text-xl px-2 mt-1 rounded-md ml-2">
+          <fa-icon [icon]="faFileExcel" *ngIf="!excel_exporting"></fa-icon>
+          <fa-icon [icon]="faCircleNotch" *ngIf="excel_exporting" animation="spin"></fa-icon>
+        </button> -->
+
+
+      </div>
+    </div>
+
+    <div *ngIf="form_type==='2' && filter_status==='S' && forms['validated_list']" class="w-full flex justify-end">
+      <div class="flex justify-center mr-5" *ngIf="printing || total_print_page">
+        Printing {{ total_print_page > 0 ? current_print_page +' of '+ total_print_page + ' pages': '' }}
+      </div>
+      <div class="pt-1 mr-5">
+        <button [disabled]="excel_exporting" type="button" class="text-2xl" (click)="getAllList()">
+          <fa-icon *ngIf="!excel_exporting" [icon]="faFileExcel" class="text-green-700"></fa-icon>
+          <fa-icon *ngIf="excel_exporting" [icon]="faCircleNotch" animation="spin" class="text-green-700"></fa-icon>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="submit_error" class="col-span-8 bg-red-200 rounded border border-red-300 text-red-900 text-sm">
+      <div class="block p-3 pl-10" >
+        <ul class="list-disc" >
+          <li *ngFor="let error of submit_error | keyvalue">{{ error.value }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="overflow-x-auto relative shadow-md sm:rounded-lg">
+        <app-for-validation *ngIf="forms['for_validation']"
+          (addSaving)="addSaving($event)"
+          (showReturn)="showReturn($event)"
+          (loadList)="loadList()"
+          [validating]="is_saving"
+          [konsulta_list]="konsulta_list"
+          [filter_tranche]="filter_tranche"
+          [filter_year]="filter_year"
+        ></app-for-validation>
+
+        <app-validated-list *ngIf="forms['validated_list']"
+          [filter_status]="filter_status"
+          (showReturn)="showReturn($event)"
+          (showList)="showList($event)"
+          [konsulta_list]="konsulta_list"
+          [filter_tranche]="filter_tranche"
+          [filter_year]="filter_year"
+        ></app-validated-list>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="konsulta_list?.length >= 1">
+    <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+      <div class="flex-1 flex items-center justify-start">
+
+        <div>
+          <nav class="relative z-0 inline-flex shadow-sm -space-x-px mr-5" aria-label="Pagination">
+            <button [disabled]="current_page===1" (click)="loadList(1)" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+              <fa-icon [icon]="faAnglesLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>
+            </button>
+
+              <button [disabled]="current_page===1" (click)="loadList(current_page-1)" class="relative inline-flex items-center px-4 py-2 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                <fa-icon [icon]="faChevronLeft" class="block h-15 w-15 text-gray-500 pr-1"></fa-icon>Previous
+              </button>
+              <button [disabled]="current_page===last_page" (click)="loadList(current_page+1)" class="relative inline-flex items-center px-4 py-2 border border-gray-300 enabled:bg-white disabled:bg-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                Next<fa-icon [icon]="faChevronRight" class="h-5 w-5 text-gray-500"></fa-icon>
+              </button>
+
+            <button [disabled]="current_page===last_page" (click)="loadList(last_page)" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 enabled:bg-white disabled:bg-gray-300 text-sm font-medium text-gray-500 hover:bg-gray-50">
+              <fa-icon [icon]="faAnglesRight" class="h-5 w-5 text-gray-500"></fa-icon>
+            </button>
+          </nav>
+        </div>
+
+        <div>
+          <p class="text-sm text-gray-700">
+            Showing <span class="font-medium">{{ from }}</span>
+            to <span class="font-medium">{{ to }}</span>
+            of <span class="font-medium">{{ total }}</span> results
+          </p>
+        </div>
+
+      </div>
+
+      <div class="flex justify-end" *ngIf="form_type==='1'">
+        <button [disabled]="save_list_length === 0 || is_saving" class="btn-save bg-orange-400 px-5 disabled:bg-gray-300" type="button" (click)="validateNewList()">
+          <fa-icon [icon]="faSave" *ngIf="!is_saving" class="mr-2"></fa-icon>
+          <fa-icon [icon]="faSpinner" *ngIf="is_saving" animation="spin" class="mr-2"></fa-icon>
+          {{ is_saving ? 'Saving' : 'Save' }} {{ '('+save_list_length+')' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 my-20" *ngIf="searching">
+    <div class="flex justify-center text-blue-500">
+      <fa-icon [icon]="faCircleNotch" animation="spin"></fa-icon>
+    </div>
+    <div class="flex justify-center">
+      Fetching list...
+    </div>
+  </div>
+</div>
+
+<app-result-form *ngIf="show_return" (showReturn)="showReturn()" (toggleModal)="toggleModal()" [return_value]="return_value"></app-result-form>
+<app-patient-list *ngIf="show_list" (toggleList)="toggleList()" [patient_list]="patient_list"></app-patient-list>
+
+<table id="submitted" *ngIf="form_type==='2' && filter_status==='S' && forms['validated_list']" hidden>
+  <thead>
+    <tr>
+      <th>Patient Name</th>
+      <th>Philhealth No.</th>
+      <th>Enlistment Date</th>
+      <th *ngIf="filter_tranche===2">Consult Date</th>
+      <th>Transmittal Number</th>
+      <th>Konsulta Transaction Number</th>
+      <th>Konsulta Assign Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let kon of konsulta_list_export">
+      <td>
+        <span *ngFor="let patient of kon.patient">
+          {{ patient.last_name }}, {{ patient.first_name }} {{ patient.middle_name }} {{ patient.suffix_name === 'NA' ? '' : patient.suffix_name }} <br />
+        </span>
+      </td>
+      <td>
+        <span *ngFor="let patient of kon.patient">
+          <span *ngIf="patient.philhealth">{{ patient.philhealth[0]?.philhealth_id }}</span>
+        </span>
+      </td>
+      <td>
+        <span *ngFor="let patient of kon.patient">
+          <span *ngIf="patient.philhealth && patient.philhealth[0]?.enlistment_date">{{ patient.philhealth[0]?.enlistment_date }}</span>
+        </span>
+      </td>
+      <td *ngIf="filter_tranche===2">
+        <span *ngFor="let patient of kon.patient">
+          <span *ngIf="patient.consult">{{ patient.consult[0]?.consult_date }}</span>
+        </span>
+      </td>
+      <td>{{ kon.transmittal_number }}</td>
+      <td>{{ kon.konsulta_transaction_number }}</td>
+      <td>
+        <span *ngFor="let patient of kon.patient">
+          <span *ngIf="patient.philhealth && patient.philhealth[0]?.konsulta_registration">{{ patient.philhealth[0].konsulta_registration[0]?.assigned_date }}</span>
+        </span>
+      </td>
+    </tr>
+  </tbody>
+</table>
