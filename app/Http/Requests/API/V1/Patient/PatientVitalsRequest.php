@@ -30,8 +30,8 @@ class PatientVitalsRequest extends FormRequest
     {
         $patient = Patient::find(request()->patient_id);
         $gender = $patient->gender;
-        $years = Carbon::parse($patient->birthdate)->diffInYears(request()->vitals_date);
-        $months = Carbon::parse($patient->birthdate)->diffInMonths(request()->vitals_date);
+        $years = (int) Carbon::parse($patient->birthdate)->diffInYears(request()->vitals_date);
+        $months = (int) Carbon::parse($patient->birthdate)->diffInMonths(request()->vitals_date);
         $patientVitals = new PatientVitalsService();
         if ($years > 6) {
             [$weight, $height, $bmi, $bmiClass] = $patientVitals->get_patient_bmi();
