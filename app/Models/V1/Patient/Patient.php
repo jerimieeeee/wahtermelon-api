@@ -3,17 +3,15 @@
 namespace App\Models\V1\Patient;
 
 use App\Models\User;
-use App\Models\V1\Adolescent\ConsultAsrhRapid;
 use App\Models\V1\Childcare\ConsultCcdevService;
 use App\Models\V1\Consultation\Consult;
 use App\Models\V1\Consultation\ConsultNotes;
 use App\Models\V1\Consultation\ConsultNotesComplaint;
-use App\Models\V1\Consultation\ConsultNotesFinalDx;
-use App\Models\V1\Consultation\ConsultNotesInitialDx;
 use App\Models\V1\Consultation\ConsultNotesPe;
 use App\Models\V1\Household\HouseholdFolder;
 use App\Models\V1\Household\HouseholdMember;
 use App\Models\V1\Laboratory\ConsultLaboratory;
+use App\Models\V1\Libraries\LibCivilStatus;
 use App\Models\V1\Libraries\LibEducation;
 use App\Models\V1\Libraries\LibGenderIdentity;
 use App\Models\V1\Libraries\LibOccupation;
@@ -34,6 +32,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 class Patient extends Model
@@ -265,6 +264,27 @@ class Patient extends Model
             ->orderBy('vitals_date');
     }
 
+    public function vitalsAsrh()
+    {
+        return $this->hasOne(PatientVitals::class)
+            ->select(
+                'patient_vitals.patient_id',
+                'vitals_date',
+                'patient_height',
+                'patient_weight',
+                'patient_bmi',
+                'patient_bmi_class',
+                'bp_systolic',
+                'bp_diastolic',
+                'patient_heart_rate'
+            )
+            ->join('consult_asrh_rapids', function ($join) {
+                $join->on(DB::raw('patient_vitals.patient_id'), '=', DB::raw('consult_asrh_rapids.patient_id'));
+                $join->on(DB::raw("DATE_FORMAT(patient_vitals.vitals_date, '%Y-%m-%d')"), '=', DB::raw("DATE_FORMAT(consult_asrh_rapids.assessment_date, '%Y-%m-%d')"));
+            })
+            ->latest('patient_vitals.created_at');
+    }
+
     public function consults()
     {
         return $this->hasMany(Consult::class, 'patient_id', 'id')
@@ -471,5 +491,29 @@ class Patient extends Model
     public function occupation()
     {
         return $this->belongsTo(LibOccupation::class, 'occupation_code', 'code');
+    }
+
+    public function patientMcLatest(): HasOne
+    {
+        return $this->hasOne(PatientMc::class)->latest();
+    }
+
+     public function civilStatus()
+    {
+        return $this->belongsTo(LibCivilStatus::class, 'civil_status_code', 'code');
+    }
+
+    //TCL
+    public function vaccine()
+    {
+        return $this->hasMany(PatientVaccine::class)
+            ->whereIn('patient_vaccines', ['BCG', 'PENTA', 'OPV', 'PCV', 'IPV']);
+    }
+
+    //TCL
+    public function tdVaccine()
+    {
+        return $this->hasMany(PatientVaccine::class)
+            ->where('patient_vaccines', 'TD');
     }
 }

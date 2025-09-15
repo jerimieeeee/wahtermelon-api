@@ -42,6 +42,7 @@ class ConsultResource extends JsonResource
             'consultToothCondition' => $this->whenLoaded('consultToothCondition'),
             'latestToothCondition' => $this->whenLoaded('latestToothCondition'),
             'dentalOralHealthCondition' => $this->whenLoaded('dentalOralHealthCondition'),
+            'consultItems' => $this->whenLoaded('consultItems'),
             'is_pregnant' => $this->is_pregnant,
             'consult_done' => $this->consult_done,
             'pt_group' => $this->pt_group,
@@ -49,6 +50,7 @@ class ConsultResource extends JsonResource
             'walkedin_status' => $this->walkedin_status,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'print_count' => $this->print_count,
         ];
     }
 }

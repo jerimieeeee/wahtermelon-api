@@ -64,4 +64,16 @@ class PatientMcPreRegistration extends Model
     {
         return $this->belongsTo(PatientMc::class);
     }
+
+    public function postRegister()
+    {
+        return $this->hasOneThrough(
+            PatientMcPostRegistration::class,
+            PatientMc::class,
+            'id', // Foreign key on the PatientMc table...
+            'patient_mc_id', // Foreign key on the PatientMcPostRegistration table...
+            'patient_mc_id', // Local key on the PatientMcPreRegistration table...
+            'id' // Local key on the PatientMc table...
+        );
+    }
 }

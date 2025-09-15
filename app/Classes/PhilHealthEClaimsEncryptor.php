@@ -73,6 +73,7 @@ class PhilHealthEClaimsEncryptor
 
     public function decryptPayloadDataToXml($encryptedDataAsJsonStr, $passphrase)
     {
+
         $this->log("decryptXmlPayload:: passphrase: $passphrase ");
         if (empty($encryptedDataAsJsonStr)) {
             $up = new \Exception('No data to be decrypted');
@@ -81,8 +82,9 @@ class PhilHealthEClaimsEncryptor
 
         $data = json_decode($encryptedDataAsJsonStr);
 
-        $ivBase64 = $data->{'iv'};
-        $encryptedDataBase64 = $data->{'doc'};
+        // Check if $data->result is set then get result->iv
+        $ivBase64 = isset($data->result) ? $data->result->iv : $data->{'iv'};
+        $encryptedDataBase64 = isset($data->result) ? $data->result->doc : $data->{'doc'};
 
         $cipherIV = base64_decode($ivBase64, true);
         $encryptedData = base64_decode($encryptedDataBase64, true);

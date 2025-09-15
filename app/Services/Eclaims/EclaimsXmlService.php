@@ -56,6 +56,8 @@ class EclaimsXmlService
         $result = new ArrayToXml($array, $root, true, 'UTF-8');
         $xml = $result->dropXmlDeclaration()->toXml();
 
+        $xml = preg_replace('/[^\P{C}\t\n\r]/u', '', $xml);
+
         return ['transmittalNumber' => $transmittalNumber, 'xml' => $xml, 'cipher_key' => $creds->cipher_key];
     }
 
@@ -156,6 +158,11 @@ class EclaimsXmlService
                 '_attributes' => [
                     'pDischargeDiagnosis' => $request->discharge_dx,
                 ],
+                'ICDCODE' => [
+                    '_attributes' => [
+                        'pICDCode' => $request->icd10_code,
+                    ],
+                ],
                 'RVSCODES' => [
                     '_attributes' => [
                         'pRelatedProcedure' => $request->description,
@@ -172,7 +179,10 @@ class EclaimsXmlService
         }
 
         if ($request->program_desc === 'cc') {
-            $special = $this->ncp($request);
+            if ($request->code === '99460') {
+                $special = $this->ncp($request);
+            }
+            // $special = $this->ncp($request);
         }
 
         if($request->program_desc === 'mc') {

@@ -305,4 +305,8 @@ class Consult extends Model
     {
         return $this->hasMany(PatientSurgicalHistory::class, 'patient_id', 'patient_id');
     }
+
+    public function consultItems() {
+        return $this->hasMany(ConsultItemSupply::class, 'consult_id', 'id');
+    }
 }

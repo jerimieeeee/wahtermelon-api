@@ -33,13 +33,29 @@ class LibIcd10Controller extends Controller
      */
     public function index(Request $request)
     {
-        $columns = ['icd10_code', 'icd10_desc'];
+        /* $columns = ['icd10_code', 'icd10_desc'];
         $icd10 = QueryBuilder::for(LibIcd10::class)
             ->when(isset($request->filter['search']), function ($q) use ($request, $columns) {
                 $q->orSearch($columns, 'LIKE', $request->filter['search']);
             });
 
-        return LibIcd10Resource::collection($icd10->get());
+        return LibIcd10Resource::collection($icd10->get()); */
+
+        $columns = ['icd10_code', 'icd10_desc'];
+        $search = $request->filter['search'] ?? null;
+
+        // Build a unique and permanent cache key
+        $cacheKey = $search ? 'icd10_search_' . md5($search) : 'icd10_all';
+
+        $icd10 = cache()->rememberForever($cacheKey, function () use ($search, $columns) {
+            return QueryBuilder::for(LibIcd10::class)
+                ->when($search, function ($query) use ($search, $columns) {
+                    $query->orSearch($columns, 'LIKE', $search);
+                })
+                ->get();
+        });
+
+        return LibIcd10Resource::collection($icd10);
     }
 
     /**

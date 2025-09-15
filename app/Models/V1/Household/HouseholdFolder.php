@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\V1\Libraries\LibResidenceClassification;
 use App\Models\V1\PSGC\Barangay;
 use App\Models\V1\PSGC\Facility;
+use App\Models\V1\PSGC\Municipality;
 use App\Traits\FilterByFacility;
 use App\Traits\FilterByUser;
 use App\Traits\HasUuid;

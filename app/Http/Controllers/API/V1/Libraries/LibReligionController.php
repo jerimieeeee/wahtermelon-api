@@ -32,6 +32,7 @@ class LibReligionController extends Controller
     public function index(): ResourceCollection
     {
         $query = QueryBuilder::for(LibReligion::class)
+            ->where('is_active', true)
             ->defaultSort('religion_desc')
             ->allowedSorts('religion_desc');
 

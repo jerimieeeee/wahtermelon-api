@@ -158,6 +158,14 @@ class UserUpdateRequest extends FormRequest
             $rules['attendant_cv_flag'] = 'boolean|nullable';
         }
 
+        if (request()->has('attendant_dn_flag') && $this->input('attendant_dn_flag') !== $user->attendant_dn_flag) {
+            $rules['attendant_dn_flag'] = 'boolean|nullable';
+        }
+
+        if (request()->has('attendant_mh_flag') && $this->input('attendant_mh_flag') !== $user->attendant_mh_flag) {
+            $rules['attendant_mh_flag'] = 'boolean|nullable';
+        }
+
         if (request()->has('aja_flag') && $this->input('aja_flag') !== $user->aja_flag) {
             $rules['aja_flag'] = 'boolean|nullable';
         }

@@ -100,6 +100,7 @@ class DentalReportService
                             DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND service_id IN(7, 17, 15, 8)
+                                AND is_pregnant = 0
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 1 AND 4
                             THEN
                                 patients.id
@@ -120,6 +121,7 @@ class DentalReportService
                             DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND service_id IN(7, 17, 15, 8)
+                                AND is_pregnant = 0
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 5 AND 9
                             THEN
                                 patients.id
@@ -140,6 +142,7 @@ class DentalReportService
                             DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND service_id IN(7, 4)
+                                AND is_pregnant = 0
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 10 AND 19
                             THEN
                                 patients.id
@@ -160,6 +163,7 @@ class DentalReportService
                             DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND service_id IN(7, 4)
+                                AND is_pregnant = 0
                                 AND(TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) BETWEEN 20 AND 59)
                             THEN
                                 patients.id
@@ -180,6 +184,7 @@ class DentalReportService
                             DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND service_id IN(7, 4)
+                                AND is_pregnant = 0
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, consult_date) >= 60
                             THEN
                                 patients.id

@@ -40,29 +40,48 @@ class KonsultaRegistrationListController extends Controller
     public function index(Request $request): ResourceCollection
     {
         $perPage = $request->per_page ?? self::ITEMS_PER_PAGE;
-
+        $year = $request->end_date ? date('Y', strtotime($request->end_date)) : date('Y');
+        //dd($year);
         $columns = ['last_name', 'first_name', 'middle_name'];
         $patients = QueryBuilder::for(KonsultaRegistrationList::class)
             ->when(isset($request->search), function ($q) use ($request, $columns) {
                 $q->orSearch($columns, 'LIKE', $request->search);
             })
-            ->with(['philhealth.konsultaTransmittal', 'philhealth.patient.householdFolder', 'philhealth.consult.konsultaTransmittal'])
-            ->when($request->tranche == '0', function ($q) use($request){
-                $q->whereHas('philhealth')
-                    ->whereDoesntHave('philhealth.konsultaTransmittal')
-                    ->whereDoesntHave('philhealth.consult.konsultaTransmittal');
+            //->with(['philhealth.konsultaTransmittal', 'philhealth.patient.householdFolder', 'philhealth.consult.konsultaTransmittal'])
+            ->when($request->tranche == '0', function ($q) use($year){
+                $q->whereHas('philhealth', function ($q) use($year) {
+                    $q->where('effectivity_year', $year);
+                })
+                    ->whereDoesntHave('philhealth.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    })
+                    ->whereDoesntHave('philhealth.consult.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    });
             })
-            ->when($request->tranche == '1', function ($q) use($request){
-                $q->whereHas('philhealth.konsultaTransmittal')
-                    ->whereDoesntHave('philhealth.consult.konsultaTransmittal');
+            ->when($request->tranche == '1', function ($q) use($year){
+                $q->whereHas('philhealth.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    })
+                    ->whereDoesntHave('philhealth.consult.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    });
             })
-            ->when($request->tranche == '2', function ($q) use($request){
-                $q->whereHas('philhealth.consult.konsultaTransmittal')
-                    ->whereDoesntHave('philhealth.konsultaTransmittal');
+            ->when($request->tranche == '2', function ($q) use($year){
+                $q->whereHas('philhealth.consult.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    })
+                    ->whereDoesntHave('philhealth.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    });
             })
-            ->when($request->tranche == '3', function ($q) use($request){
-                $q->whereHas('philhealth.konsultaTransmittal')
-                    ->whereHas('philhealth.consult.konsultaTransmittal');
+            ->when($request->tranche == '3', function ($q) use($year){
+                $q->whereHas('philhealth.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    })
+                    ->whereHas('philhealth.consult.konsultaTransmittal', function ($q) use($year) {
+                        $q->where('effectivity_year', $year);
+                    });
             })
             ->when($request->tranche == '4', function ($q) use($request){
                 $q->whereDoesntHave('philhealth');

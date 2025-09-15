@@ -26,7 +26,7 @@ class DailyServiceConsultationReportResource extends JsonResource
             'birthdate' => $this->patient->birthdate ? Carbon::parse($this->patient->birthdate)->format('m/d/Y') : null,
             'age' => ! empty($this->patient->birthdate) ? Carbon::parse($this->patient->birthdate)->diff($this->consult_date ?? '')->y.' Year(s), '.Carbon::parse($this->patient->birthdate)->diff($this->consult_date ?? '')->m.' Month(s), '.Carbon::parse($this->patient->birthdate)->diff($this->consult_date ?? '')->d.' Day(s)' : '',
             'consult_date' => $this->consult_date ? Carbon::parse($this->consult_date)->format('m/d/Y') : null,
-            'address' => ($this->patient->householdFolder->address ?? '') . ', ' . ($this->patient->householdFolder->barangay->name ?? ''),
+            'address' => ($this->patient->householdFolder->address ?? '') . ', ' . ($this->patient->householdFolder->barangay->name ?? '') . ', ' . ($this->patient->householdFolder->barangay->geographic->name ?? ''),
             'is_konsulta' => $this->is_konsulta ?? null,
             'consent_flag' => $this->patient->consent_flag ?? null,
             'philhealth_id' => $this->philhealthLatest->philhealth_id ?? null,

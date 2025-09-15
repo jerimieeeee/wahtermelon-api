@@ -26,7 +26,8 @@ class PatientFpRequest extends FormRequest
             'no_of_living_children_desired' => 'required|numeric',
             'no_of_living_children_actual' => 'required|numeric',
             'birth_interval_desired' => 'required|numeric',
-            'average_monthly_income' => 'required|numeric',
+            'average_monthly_income' => 'nullable|numeric',
+            'lib_salary_bracket_id' => 'required|exists:lib_salary_brackets,id',
 //            'pe_remarks' => 'nullable',
         ];
     }

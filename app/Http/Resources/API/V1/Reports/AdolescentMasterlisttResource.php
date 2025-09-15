@@ -23,13 +23,13 @@ class AdolescentMasterlisttResource extends JsonResource
                 (isset($this->patient->middle_name) ? ' ' . strtoupper(substr($this->patient->middle_name, 0, 1)) . '.' : ''),
             'age' => ! empty($this->patient->birthdate) ? Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->y.' Year(s), '.Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->m.' Month(s), '.Carbon::parse($this->patient->birthdate)->diff($this->assessment_date ?? '')->d.' Day(s)' : '',
             'gender' => $this->patient->gender,
-            'gender_identity' => $this->patient->gender_identity->desc ?? null,
-            'birthdate' => $this->patient->birthdate,
-            'living_arrangement' => $this->living_arrangement_type->desc ?? null,
+            'gender_identity' => $this->patient->genderIdentity->desc ?? null,
+            'birthdate' => $this->patient->birthdate->format('m/d/Y'),
+            'living_arrangement' => $this->livingArrangementType->desc ?? null,
             'area_of_residence' => $this->patient->householdFolder->barangay->name,
             'mobile_number' => $this->patient->mobile_number,
-            'mode_of_referral' => $this->client_type,
-            'client_type' => $this->clientTypes->desc ?? null,
+            'client_type' => $this->client_type,
+            'mode_of_referral' => $this->clientTypes->desc ?? null,
             'education' => $this->patient->education->education_desc,
             'occupation' => $this->patient->occupation->occupation_desc,
             'complaint' => $this->consult?->consultNotes->complaints,
@@ -48,10 +48,10 @@ class AdolescentMasterlisttResource extends JsonResource
                 : 'NO',
             'menarche' => $this->patient->menstrualHistory->menarche ?? null,
             'interval_of_menses' => $this->patient->menstrualHistory->cycle ?? null,
-            'lmp' => $this->patient->menstrualHistory->lmp ?? null,
-            'age_of_gestation' => ! empty($this->patient->menstrualHistory->lmp)
+            'lmp' => $this->patient?->patientMcLatest?->preRegister?->lmp_date?->format('m/d/Y'),
+            'age_of_gestation' => ! empty($this->patient?->patientMcLatest?->preRegister?->lmp_date)
                 ? (function () {
-                    $lmp = Carbon::parse($this->patient->menstrualHistory->lmp);
+                    $lmp = Carbon::parse($this->patient?->patientMcLatest?->preRegister?->lmp_date);
                     $assessmentDate = Carbon::parse($this->assessment_date ?? now());
                     $totalDays = $lmp->diffInDays($assessmentDate);
                     $weeks = intdiv($totalDays, 7);
@@ -59,15 +59,15 @@ class AdolescentMasterlisttResource extends JsonResource
                     return "$weeks Week(s) and $days Day(s)";
                 })()
                 : '',
-            'gravidity_parity' => $this->patient->pregnancyHistory ?? null,
-            'height' => $this->vitalsAsrh->patient_height ?? null,
-            'weight' => $this->vitalsAsrh->patient_weight ?? null,
-            'bmi' => $this->vitalsAsrh->patient_bmi ?? null,
-            'bmi_class' => $this->vitalsAsrh->patient_bmi_class ?? null,
-            'blood_pressure' => isset($this->vitalsAsrh) && $this->vitalsAsrh->bp_systolic && $this->vitalsAsrh->bp_diastolic
-                ? $this->vitalsAsrh->bp_systolic . '/' . $this->vitalsAsrh->bp_diastolic
+            'gravida_parity' => $this->patient?->patientMcLatest?->preRegister?->initial_gravidity. '|' .$this->patient?->patientMcLatest?->preRegister?->initial_parity,
+            'height' => $this->patient->vitalsAsrh->patient_height ?? null,
+            'weight' => $this->patient->vitalsAsrh->patient_weight ?? null,
+            'bmi' => $this->patient->vitalsAsrh->patient_bmi ?? null,
+            'bmi_class' => $this->patient->vitalsAsrh->patient_bmi_class ?? null,
+            'blood_pressure' => isset($this->patient->vitalsAsrh) && $this->patient->vitalsAsrh->bp_systolic && $this->patient->vitalsAsrh->bp_diastolic
+                ? $this->patient->vitalsAsrh->bp_systolic . '/' . $this->patient->vitalsAsrh->bp_diastolic
                 : null,
-            'heart_rate' => $this->vitalsAsrh->patient_heart_rate ?? null,
+            'heart_rate' => $this->patient->vitalsAsrh->patient_heart_rate ?? null,
             'physical_exam' => $this->consult?->consultNotes->physicalExam ?? null,
             'diagnosis' => $this->consult?->consultNotes->finaldx ?? null,
             'management' => $this->consult?->consultNotes->plan ?? null,

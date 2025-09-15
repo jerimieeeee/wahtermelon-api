@@ -30,7 +30,8 @@ class MasterlistReportController extends Controller
      */
     public function index(Request $request, MasterlistReportService $masterlistReportService)
     {
-        $perPage = $request->per_page ?? self::ITEMS_PER_PAGE;
+//        $perPage = $request->per_page ?? self::ITEMS_PER_PAGE;
+        $perPage = 30;
 
         // Map the program code to the corresponding method
         $methods = [

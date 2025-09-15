@@ -233,12 +233,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -249,12 +257,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -265,12 +281,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -280,12 +304,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -296,12 +328,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -312,12 +352,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -328,12 +376,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -343,12 +399,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -359,12 +423,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -375,12 +447,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -391,12 +471,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -406,12 +494,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -422,12 +518,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -438,12 +542,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -454,12 +566,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -469,12 +589,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -485,12 +613,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -501,12 +637,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -517,12 +661,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -532,12 +684,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -548,12 +708,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -564,12 +732,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -580,12 +756,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -595,12 +779,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -611,12 +803,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -627,12 +827,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -643,12 +851,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -658,12 +874,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -675,12 +899,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) <= 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -692,12 +924,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) <= 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -709,12 +949,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) <= 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -725,12 +973,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) <= 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -742,12 +998,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) > 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -759,12 +1023,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) > 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -776,12 +1048,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) > 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -792,12 +1072,20 @@ class ChildCareReportService
                                     AND patient_vaccines.status_id = 1
                                     AND TIMESTAMPDIFF(YEAR, patients.birthdate, vaccine_date) > 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -808,12 +1096,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -824,12 +1120,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -840,12 +1144,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -855,12 +1167,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -871,12 +1191,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -887,12 +1215,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -903,12 +1239,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -918,12 +1262,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -934,12 +1286,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -950,12 +1310,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -966,12 +1334,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -981,12 +1357,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 3 THEN 1
                                     ELSE 0
                                 END
@@ -996,12 +1380,20 @@ class ChildCareReportService
                                     WHEN patient_vaccines.vaccine_id = 'MCV'
                                     AND patients.gender = 'M'
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1012,12 +1404,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1028,12 +1428,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1043,12 +1451,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1059,12 +1475,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -1075,12 +1499,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -1091,12 +1523,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -1106,12 +1546,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 2 THEN 1
                                     ELSE 0
                                 END
@@ -1122,12 +1570,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1138,12 +1594,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1154,12 +1618,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1169,12 +1641,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1185,12 +1665,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1201,12 +1689,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1217,12 +1713,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1232,12 +1736,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1248,12 +1760,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1264,12 +1784,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1280,12 +1808,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1295,12 +1831,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1311,12 +1855,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1327,12 +1879,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1343,12 +1903,20 @@ class ChildCareReportService
                                     AND patients.gender = 'M'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -1358,12 +1926,20 @@ class ChildCareReportService
                                     AND patients.gender = 'F'
                                     AND patient_vaccines.status_id = 1
                                     AND (
-                                        SELECT COUNT(*)
-                                        FROM patient_vaccines pv
-                                        WHERE pv.patient_id = patient_vaccines.patient_id
-                                        AND pv.vaccine_id = patient_vaccines.vaccine_id
-                                        AND COALESCE(pv.vaccine_date, '0000-01-01') <=
-                                        COALESCE(patient_vaccines.vaccine_date, '0000-01-01')
+                                        SELECT
+                                            COUNT(*)
+                                        FROM
+                                            patient_vaccines pv
+                                        WHERE
+                                            pv.patient_id = patient_vaccines.patient_id
+                                            AND pv.vaccine_id = patient_vaccines.vaccine_id
+                                            AND (
+                                                pv.vaccine_date < patient_vaccines.vaccine_date
+                                                OR (
+                                                    pv.vaccine_date = patient_vaccines.vaccine_date
+                                                    AND pv.id <= patient_vaccines.id
+                                                )
+                                            )
                                     ) = 1 THEN 1
                                     ELSE 0
                                 END
@@ -2009,128 +2585,128 @@ class ChildCareReportService
     {
         return DB::table('medicine_prescriptions')
             ->selectRaw("
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_1_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_1_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_1_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_1_to_4',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_1_to_4',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 1 AND 4
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_1_to_4',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_5_to_9',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_5_to_9',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 5 AND 9
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_5_to_9',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_deworming_10_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'female_deworming_10_to_19',
-                        SUM(
-                            CASE
+                        COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'M'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
-                        ) + SUM(
-                            CASE
+                        ) + COUNT(
+                            DISTINCT CASE
                                 WHEN patients.gender = 'F'
                                 AND TIMESTAMPDIFF(YEAR, patients.birthdate, medicine_prescriptions.prescription_date) BETWEEN 10 AND 19
-                                THEN 1
-                                ELSE 0
+                                THEN patients.id
+                                ELSE NULL
                             END
                         ) AS 'male_female_deworming_10_to_19'
             ")
@@ -2143,9 +2719,22 @@ class ChildCareReportService
                 'ALBED0000000006SUS1400469BOTTL',
                 'ALBED0000000034TAB490000000000'
             ])
-            ->havingRaw('(COUNT(medicine_prescriptions.patient_id) >= 2)')
             ->tap(function ($query) use ($request) {
                 $this->categoryFilterService->applyCategoryFilter($query, $request, 'medicine_prescriptions.facility_code', 'medicine_prescriptions.patient_id');
+            })
+            ->whereIn('medicine_prescriptions.patient_id', function ($query) {
+                $query->select('patient_id')
+                    ->from('medicine_prescriptions')
+                    ->whereNull('deleted_at')
+                    ->whereIn('konsulta_medicine_code', [
+                        'ALBED0000000006SUS1400195BOTTL',
+                        'ALBED0000000006SUS1400231BOTTL',
+                        'ALBED0000000006SUS1400379BOTTL',
+                        'ALBED0000000006SUS1400469BOTTL',
+                        'ALBED0000000034TAB490000000000'
+                    ])
+                    ->groupBy('patient_id')
+                    ->havingRaw('COUNT(*) >= 2');
             })
             ->whereNull('medicine_prescriptions.deleted_at')
             ->whereBetween('medicine_prescriptions.prescription_date', [$request->start_date, $request->end_date]);

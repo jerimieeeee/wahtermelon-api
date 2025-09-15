@@ -209,6 +209,10 @@ class DatabaseSeeder extends Seeder
             LibFeedbackQuestionSeeder::class,
             LibMortalityCauseSeeder::class,
             LibAbCategorySeeder::class,
+            LibReferralCategorySeeder::class,
+            LibReferralReasonSeeder::class,
+            LibReferralRefusalSeeder::class,
+            LibReferralUncoordinatedSeeder::class,
             LibRapidQuestionnaireSeeder::class,
             LibComprehensiveSeeder::class,
             LibComprehensiveQuestionnaireSeeder::class,
@@ -220,6 +224,8 @@ class DatabaseSeeder extends Seeder
             LibAsrhConsentTypeSeeder::class,
             LibGenderIdentitySeeder::class,
             LibAsrhLivingArrangementTypeSeeder::class,
+            LibItemClaimSeeder::class,
+            LibSalaryBracketSeeder::class,
         ]);
     }
 }
